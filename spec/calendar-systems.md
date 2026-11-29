@@ -88,7 +88,7 @@ calendar's; the month and year calendars, their pickers and CalendarView on its 
 (`index`, `page`, `today`, `nearest`, the names, the form's ISO text); the segments
 (`/segments`) on its segment hooks (`segmentFormat`, `segmentRange`, `segmentSample`,
 `segmentValuesOf`, `segmentsToDate`: the editable era, 13-month years, the system's fields). So an
-app that passes no `calendar` pays only for the hook calls (`docs/size.md`, "Date budgets").
+app that passes no `calendar` pays only for the hook calls (`docs/size.md`).
 
 **The locale's `-u-ca-` keyword is honoured only through a calendar object.** A component never
 maps a string to a system (it would bundle every system); with no `calendar`, a locale whose
