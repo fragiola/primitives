@@ -76,8 +76,15 @@ Do not "fix" these. A change that breaks one is a decision for the maintainer.
      when one holds another component's code, but the ones it is built on (`ENTRY_DEPENDENCIES`:
      Field, Checkbox's group, the calendars); tests plant imports and see them fail.
      `pnpm size` keeps the per-entry size report in `docs/size.md` (`--check`: minified sizes
-     exact, gzip sizes within a small tolerance, since Node's zlib is not pinned), and fails when a
-     date entry is over its budget (`scripts/size-budgets.ts`, Epic #88).
+     exact, gzip sizes within a small tolerance, since Node's zlib is not pinned). It is a
+     **report**: it fails only when the file is stale, never because of a size.
+   - **Light and fast is a habit, not a number**
+     (`../guidelines/architecture/size-and-performance.md`): no duplication, no heavy logic where
+     simple logic works, the toolkit's one runtime dependency (rule 2), tree-shakeable. There are
+     **no size or timing budgets, limits or targets**: nothing stops, refuses or asks about a
+     change because of its size; the only question is whether it is the simplest way to do it.
+     A work-count test (renders, DOM writes, items visited) and the bundle guard are not budgets:
+     they guard behaviour.
 7. **The primitive contract** (`../guidelines/components/primitives.md`, with this library's
    decisions in [`docs/decisions.md`](docs/decisions.md)):
    - one namespace per component (`Dialog.Root`, `Dialog.Trigger`, ...; Angular: standalone
@@ -223,7 +230,7 @@ Pin dependencies to exact versions published at least 7 days ago (`npm view <pkg
 | `pnpm dev` | every fixture's dev server (`--framework vue` for one) |
 | `pnpm site:export` / `site:dev` | the site export (`--base /primitives`), the embeds with hot reload on port 5191 |
 | `pnpm check:package` | pack, check every `exports` subpath, `publint`, `attw --profile esm-only`, the toolkit's exact pin, a scratch app per framework (installed and built with the pinned pnpm, `pnpm dlx pnpm@<version>` when the machine's differs); `node scripts/check-package.ts --tarballs <dir>` checks the tarballs in `dir` instead of packing, which the release workflow does on what `changeset pack` wrote |
-| `pnpm size` | the per-entry size report (`docs/size.md`; `--check` fails when it is stale); both fail when a date entry is over its budget (`scripts/size-budgets.ts`) |
+| `pnpm size` | the per-entry size report (`docs/size.md`; `--check` fails when it is stale, never for a size) |
 | `pnpm changeset` | Changesets: a changeset for a PR that changes what a package ships |
 | `pnpm release:version` | `changeset version`: bumps every package and writes their `CHANGELOG.md`. Only the release workflow runs it (the Version Packages PR) |
 
