@@ -1,7 +1,8 @@
 import { compareDates, type PlainDate, plainDate } from "./plain-date.ts";
+import { utcDate } from "./utc-date.ts";
 
 export function daysInMonth(year: number, month: number): number {
-    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return utcDate(year, month + 1, 0).getUTCDate();
 }
 
 export function addDays(date: PlainDate, days: number): PlainDate {
@@ -35,7 +36,7 @@ export function endOfMonth(date: PlainDate): PlainDate {
 
 /** 0 = Sunday … 6 = Saturday. */
 export function dayOfWeek(date: PlainDate): number {
-    return new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
+    return utcDate(date.year, date.month, date.day).getUTCDay();
 }
 
 /** The first day of the date's week, given the locale's first day (0 = Sunday). */
