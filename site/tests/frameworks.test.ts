@@ -187,6 +187,7 @@ describe("the embeds", () => {
             "select",
             "select-virtual",
             "separator",
+            "showcase",
             "slider",
             "steps",
             "switch",
