@@ -80,6 +80,8 @@ export const CascadeSelectRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "CascadeSelectRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             /** The tree: an item with children is a parent, else a leaf. */

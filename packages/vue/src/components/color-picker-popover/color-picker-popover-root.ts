@@ -31,6 +31,8 @@ export const ColorPickerPopoverRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "ColorPickerPopoverRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: overlayRootProps,
         emits: overlayRootEmits,
         setup(props, { emit, slots, expose }) {

@@ -37,6 +37,8 @@ export const AlertDialogRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "AlertDialogRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...dialogRootProps,
             handle: {

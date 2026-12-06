@@ -70,6 +70,8 @@ export const SelectRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "SelectRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             value: {

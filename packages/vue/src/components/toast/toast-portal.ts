@@ -16,6 +16,8 @@ export const ToastPortal: PublicComponent<ToastPortalProps, ContentSlots> =
     publicComponent(
         defineComponent({
             name: "ToastPortal",
+            // renders no element: the attributes given to it go nowhere (spec/README.md)
+            inheritAttrs: false,
             props: {
                 container: {
                     type: [Object, String] as PropType<Element | string | null>,

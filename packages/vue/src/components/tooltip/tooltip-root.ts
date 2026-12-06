@@ -63,6 +63,8 @@ export const TooltipRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "TooltipRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             ...overlayTriggerRootProps,
