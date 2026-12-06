@@ -42,7 +42,7 @@ describe("the examples' metadata", () => {
             features: [],
         };
         expect(() => validateMeta("x", { ...base, category: "nope" })).toThrow(
-            /category must be one of overlays, navigation/,
+            /category must be one of overview, overlays, navigation/,
         );
         expect(() => validateMeta("x", { ...base, layout: "grid" })).toThrow(
             /layout/,

@@ -139,6 +139,35 @@ const WITHOUT_SHARED: ReadonlySet<string> = new Set([
     "tag-group",
 ]);
 
+/**
+ * The examples that compose several components and have no recipe of their own: every recipe they
+ * import.
+ */
+const COMPOSED: Record<string, readonly string[]> = {
+    showcase: [
+        "_recipes/avatar.ts",
+        "_recipes/calendar.ts",
+        "_recipes/checkbox.ts",
+        "_recipes/dialog.ts",
+        "_recipes/field.ts",
+        "_recipes/label.ts",
+        "_recipes/menu.ts",
+        "_recipes/number-field.ts",
+        "_recipes/progress.ts",
+        "_recipes/radio-group.ts",
+        "_recipes/select.ts",
+        "_recipes/slider.ts",
+        "_recipes/switch.ts",
+        "_recipes/tabs.ts",
+        "_recipes/toggle-group.ts",
+        "_recipes/toggle.ts",
+        "_recipes/tooltip.ts",
+    ],
+};
+
+/** The examples whose frame grows with their content (`layout: "flow"`). */
+const FLOW: ReadonlySet<string> = new Set(["showcase"]);
+
 /** The examples that render their links through the framework's router, so they install it too. */
 const ROUTER_EXAMPLES: ReadonlySet<string> = new Set(["link", "breadcrumbs"]);
 
@@ -156,6 +185,7 @@ describe("the manifest", () => {
             const app = examplesApp(framework);
             const manifest = await buildManifest(app);
             expect(manifest.examples.map((example) => example.id)).toEqual([
+                "showcase",
                 "dialog",
                 "popover",
                 "tooltip",
@@ -238,7 +268,9 @@ describe("the manifest", () => {
                     `${example.id}/styles.ts`,
                     // its component's recipe and the recipes' shared files, in name order
                     ...[
-                        `_recipes/${RECIPE_OF[example.id] ?? example.id}.ts`,
+                        ...(COMPOSED[example.id] ?? [
+                            `_recipes/${RECIPE_OF[example.id] ?? example.id}.ts`,
+                        ]),
                         ...(MORE_RECIPES[example.id] ?? []),
                         "_recipes/recipe.ts",
                         ...(WITHOUT_SHARED.has(example.id)
@@ -258,7 +290,9 @@ describe("the manifest", () => {
                         : []),
                 ]);
                 expect(example.registry).toEqual([]);
-                expect(example.layout).toBe("fill");
+                expect(example.layout).toBe(
+                    FLOW.has(example.id) ? "flow" : "fill",
+                );
                 expect(example.height).toBeGreaterThan(0);
                 for (const file of example.files) {
                     expect(manifest.files[file]?.content).toBe(
