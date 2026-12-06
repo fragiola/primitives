@@ -19,6 +19,8 @@ export const MenuPortal: PublicComponent<MenuPortalProps, ContentSlots> =
     publicComponent(
         defineComponent({
             name: "MenuPortal",
+            // renders no element: the attributes given to it go nowhere (spec/README.md)
+            inheritAttrs: false,
             props: overlayPortalProps,
             setup(props, { slots }) {
                 const context = useRequiredContext(MenuKey, "Menu.Portal");

@@ -19,6 +19,8 @@ export const AutocompleteValue: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "AutocompleteValue",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         setup(_, { slots }) {
             const context = useRequiredContext(
                 AutocompleteKey,

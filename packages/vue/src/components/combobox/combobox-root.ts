@@ -118,6 +118,8 @@ export const ComboboxRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "ComboboxRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             /** The items, or groups of items: the combobox filters them (spec/combobox.md). */

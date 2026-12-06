@@ -134,6 +134,8 @@ export function defineMonthPickerRoot(
 ) {
     return defineComponent({
         name,
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: monthPickerRootProps,
         emits: monthPickerRootEmits,
         setup(props, { emit, slots, expose }) {

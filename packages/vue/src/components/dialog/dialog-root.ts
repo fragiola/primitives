@@ -33,6 +33,8 @@ export const DialogRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "DialogRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...dialogRootProps,
             handle: {

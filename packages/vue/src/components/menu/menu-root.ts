@@ -62,6 +62,8 @@ export const MenuRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "MenuRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: menuProps,
         emits: overlayRootEmits,
         setup(props, { emit, slots, expose }) {
@@ -81,6 +83,8 @@ export const MenuSubmenuRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "MenuSubmenuRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: submenuProps,
         emits: overlayRootEmits,
         setup(props, { emit, slots, expose }) {

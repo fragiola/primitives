@@ -50,6 +50,8 @@ export const ContextMenuRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "ContextMenuRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             /** Arrow keys wrap at the ends (default `true`). */

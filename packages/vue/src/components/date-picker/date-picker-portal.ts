@@ -21,6 +21,8 @@ export const DatePickerPortal: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "DatePickerPortal",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: overlayPortalProps,
         setup(props, { slots }) {
             const context = useRequiredContext(

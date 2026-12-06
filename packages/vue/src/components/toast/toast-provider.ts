@@ -30,6 +30,8 @@ export const ToastProvider: PublicComponent<ToastProviderProps, ContentSlots> =
     publicComponent(
         defineComponent({
             name: "ToastProvider",
+            // renders no element: the attributes given to it go nowhere (spec/README.md)
+            inheritAttrs: false,
             props: {
                 toastManager: {
                     type: Object as PropType<ToastManager<unknown>>,

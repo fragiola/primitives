@@ -166,6 +166,8 @@ export function defineDatePickerInputRoot(
 ) {
     return defineComponent({
         name,
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: datePickerInputRootProps,
         emits: datePickerRootEmits,
         setup(props, { emit, slots, expose }) {

@@ -122,6 +122,8 @@ export const CalendarViewRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "CalendarViewRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             view: {
                 type: String as PropType<CalendarViewName>,

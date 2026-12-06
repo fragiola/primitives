@@ -23,6 +23,8 @@ export const TooltipProvider: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "TooltipProvider",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             /** ms before a hovered trigger opens its tooltip. */
             delay: { type: Number, default: 600 },

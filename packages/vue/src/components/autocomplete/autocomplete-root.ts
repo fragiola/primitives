@@ -103,6 +103,8 @@ export const AutocompleteRoot: PublicComponent<
 > = publicComponent(
     defineComponent({
         name: "AutocompleteRoot",
+        // renders no element: the attributes given to it go nowhere (spec/README.md)
+        inheritAttrs: false,
         props: {
             ...overlayRootProps,
             /** The text (controlled). */
