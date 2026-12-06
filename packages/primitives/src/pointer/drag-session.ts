@@ -22,7 +22,10 @@ export function startDrag(
     } catch {
         // a synthetic event without an active pointer: the window listeners still follow it
     }
-    const view = element.ownerDocument.defaultView ?? window;
+    // the element's own window, or its document when it has none (a detached document): both hear
+    // the captured element's events as they bubble
+    const view: GlobalEventHandlers =
+        element.ownerDocument.defaultView ?? element.ownerDocument;
     const onMove = (move: PointerEvent) => {
         if (move.pointerId === pointerId) {
             options.onMove(move);

@@ -11,6 +11,16 @@ interface NumberSymbols {
     decimal: string;
     /** The characters of the format's other text: currency, unit, percent sign, literals. */
     text: Set<string>;
+    /**
+     * The format's whole words (a currency's name or symbol, a unit), longest first, with no
+     * space: read before any sign or separator, since `US-Dollar` holds a minus and `Std.` a point.
+     */
+    words: string[];
+    /**
+     * The numbers the format writes with no digit, by their text with no space (Arabic writes one
+     * hour and two hours as a word alone).
+     */
+    wordless: Map<string, number>;
     percent: boolean;
     accounting: boolean;
 }
@@ -25,6 +35,9 @@ const BIDI = /[‎‏؜‪-‮⁦-⁩]/g;
 // the Arabic-Indic and Extended Arabic-Indic digits, read in every locale (as the ASCII ones)
 const ARABIC = "٠١٢٣٤٥٦٧٨٩";
 const PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
+// a number of every plural form (CLDR: zero, one, two, few, many, other, in Arabic, Welsh, Polish,
+// Russian, ...), and the negative one the other formats are read from
+const PLURAL_SAMPLES = [-12345.6, 0, 1, 2, 3, 6, 7, 11, 100, 1.5];
 
 function symbolsOf(options: NumberFormatOptions): NumberSymbols {
     const format = numberFormatOptions(options.format);
@@ -44,22 +57,64 @@ function symbolsOf(options: NumberFormatOptions): NumberSymbols {
         digits.set(ARABIC[digit] as string, String(digit));
         digits.set(PERSIAN[digit] as string, String(digit));
     }
+    // the separators come from a number that has a fraction, whatever the format's digits are
+    // (a percent, a yen or `maximumFractionDigits: 0` writes none, and its group may be a point)
+    const separators = new Intl.NumberFormat(options.locale, {
+        ...format,
+        useGrouping: true,
+        minimumSignificantDigits: undefined,
+        maximumSignificantDigits: undefined,
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    });
     let group = "";
     let decimal = ".";
-    const text = new Set<string>();
-    for (const part of formatter.formatToParts(-12345.6)) {
+    for (const part of separators.formatToParts(-12345.6)) {
         if (part.type === "group") {
             group = part.value;
         } else if (part.type === "decimal") {
             decimal = part.value;
-        } else if (
-            part.type === "currency" ||
-            part.type === "unit" ||
-            part.type === "percentSign" ||
-            part.type === "literal"
-        ) {
-            for (const character of part.value) {
-                text.add(character);
+        }
+    }
+    const text = new Set<string>();
+    const words = new Set<string>();
+    const wordless = new Map<string, number>();
+    // a unit and a currency's name are written in the plural form of the number: one number of
+    // each form a locale may have (zero, one, two, few, many, other), so `7 cali` is read as
+    // `1 cal` is
+    const plural =
+        format.style === "unit" ||
+        (format.style === "currency" && format.currencyDisplay === "name");
+    for (const sample of plural ? PLURAL_SAMPLES : [-12345.6]) {
+        const parts = formatter.formatToParts(sample);
+        if (!parts.some((part) => part.type === "integer")) {
+            wordless.set(
+                parts
+                    .map((part) => part.value)
+                    .join("")
+                    .replace(BIDI, "")
+                    .replace(/\s/g, ""),
+                sample,
+            );
+        }
+        for (const part of parts) {
+            if (
+                part.type === "currency" ||
+                part.type === "unit" ||
+                part.type === "percentSign" ||
+                part.type === "literal"
+            ) {
+                for (const character of part.value) {
+                    text.add(character);
+                }
+                if (part.type === "currency" || part.type === "unit") {
+                    const word = part.value
+                        .replace(BIDI, "")
+                        .replace(/\s/g, "");
+                    if ([...word].length > 1) {
+                        words.add(word);
+                    }
+                }
             }
         }
     }
@@ -74,6 +129,8 @@ function symbolsOf(options: NumberFormatOptions): NumberSymbols {
         group,
         decimal,
         text,
+        words: [...words].sort((a, b) => b.length - a.length),
+        wordless,
         percent,
         accounting: format.currencySign === "accounting",
     };
@@ -86,7 +143,10 @@ function symbolsOf(options: NumberFormatOptions): NumberSymbols {
 function normalize(text: string, symbols: NumberSymbols): string | null {
     let negative = false;
     let result = "";
-    const source = text.replace(BIDI, "").replace(/\s/g, "");
+    let source = text.replace(BIDI, "").replace(/\s/g, "");
+    for (const word of symbols.words) {
+        source = source.replaceAll(word, "");
+    }
     const groupIsSpace = /^\s*$/.test(symbols.group.replace(BIDI, ""));
     for (const character of source) {
         const digit = symbols.digits.get(character);
@@ -144,6 +204,12 @@ export function parseNumber(
     options: NumberFormatOptions = {},
 ): number | null {
     const symbols = symbolsOf(options);
+    const wordless = symbols.wordless.get(
+        text.replace(BIDI, "").replace(/\s/g, ""),
+    );
+    if (wordless !== undefined) {
+        return wordless;
+    }
     const normalized = normalize(text, symbols);
     if (normalized === null) {
         return Number.NaN;

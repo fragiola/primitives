@@ -203,6 +203,75 @@ describe("applySelection", () => {
     });
 });
 
+// Issue #142: `all` in one pass over each list; its results and their order are pinned here
+describe("applySelection, all", () => {
+    const enabled = [
+        "cheese",
+        "mushrooms",
+        "onions",
+        "peppers",
+        "pineapple",
+        "spinach",
+        "tomatoes",
+    ];
+    const all = (selected: string[], anchor: string | null = null) =>
+        applySelection(model, { selected, anchor }, { type: "all" }, toggle);
+
+    it("completes a partial selection, in the model's order, and keeps the anchor", () => {
+        expect(all(["tomatoes", "cheese"], "tomatoes")).toEqual({
+            selected: enabled,
+            anchor: "tomatoes",
+        });
+        // every enabled option but the last one
+        expect(all(enabled.slice(0, -1)).selected).toEqual(enabled);
+    });
+
+    it("keeps a selected disabled option and a key the list does not have, in their places", () => {
+        expect(all(["gone", "olives", "spinach"]).selected).toEqual([
+            "cheese",
+            "mushrooms",
+            "olives",
+            "onions",
+            "peppers",
+            "pineapple",
+            "spinach",
+            "tomatoes",
+            "gone",
+        ]);
+    });
+
+    it("unselects every enabled option when they all are, leaving the others as they were", () => {
+        expect(all(enabled).selected).toEqual([]);
+        expect(all(["gone", ...enabled, "olives"], "cheese")).toEqual({
+            selected: ["gone", "olives"],
+            anchor: "cheese",
+        });
+        expect(all([...enabled].reverse()).selected).toEqual([]);
+    });
+
+    it("gives the same on a list of thousands", () => {
+        const keys = Array.from({ length: 20_000 }, (_, index) => `k${index}`);
+        const large = createListModel(
+            keys.map((key, index) => ({
+                key,
+                textValue: key,
+                disabled: index % 1000 === 0,
+            })),
+        );
+        const enabledKeys = keys.filter((_, index) => index % 1000 !== 0);
+        const selected = applySelection(large, empty, { type: "all" }, toggle);
+        expect(selected.selected).toEqual(enabledKeys);
+        const withDisabled = { selected: keys, anchor: null };
+        expect(
+            applySelection(large, withDisabled, { type: "all" }, toggle)
+                .selected,
+        ).toEqual(keys.filter((_, index) => index % 1000 === 0));
+        expect(
+            applySelection(large, selected, { type: "all" }, toggle).selected,
+        ).toEqual([]);
+    });
+});
+
 describe("inModelOrder", () => {
     it("orders known keys by the model and keeps unknown ones at the end", () => {
         expect(

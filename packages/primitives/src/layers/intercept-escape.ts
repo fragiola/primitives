@@ -13,9 +13,9 @@ export function interceptEscape(
     options: { when?: (event: KeyboardEvent) => boolean } = {},
 ): () => void {
     const target: Document | Window = doc.defaultView ?? doc;
-    const onKeyDown = (event: Event) => {
+    // the listener is on `keydown`: its event is a keyboard event, of the document's own window
+    const onKeyDown = (event: KeyboardEvent) => {
         if (
-            !(event instanceof KeyboardEvent) ||
             event.key !== "Escape" ||
             event.defaultPrevented ||
             (options.when !== undefined && !options.when(event))
@@ -26,6 +26,7 @@ export function interceptEscape(
         event.stopPropagation();
         onEscape(event);
     };
-    target.addEventListener("keydown", onKeyDown, true);
-    return () => target.removeEventListener("keydown", onKeyDown, true);
+    const listener = onKeyDown as EventListener;
+    target.addEventListener("keydown", listener, true);
+    return () => target.removeEventListener("keydown", listener, true);
 }

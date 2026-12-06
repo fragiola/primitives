@@ -1,3 +1,4 @@
+import { isNode } from "../layers/dom-node.ts";
 import { getTabbables } from "./tabbable.ts";
 
 export interface FocusTrapOptions {
@@ -21,7 +22,7 @@ export function trapFocus(
 ): () => void {
     const doc = container.ownerDocument;
     const inside = (target: EventTarget | null) =>
-        target instanceof Node &&
+        isNode(target) &&
         (container.contains(target) ||
             allow().some((element) => element?.contains(target) === true));
 

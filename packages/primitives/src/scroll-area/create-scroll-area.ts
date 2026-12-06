@@ -1,4 +1,5 @@
 import type { Direction } from "../direction/direction.ts";
+import { isNode } from "../layers/dom-node.ts";
 import {
     scrollForThumbOffset,
     scrollFromStart,
@@ -342,8 +343,7 @@ export function createScrollArea(
         touch = event.pointerType === "touch";
         if (event.type !== "pointerdown" && !touch) {
             emit({
-                hovering:
-                    event.target instanceof Node && root.contains(event.target),
+                hovering: isNode(event.target) && root.contains(event.target),
             });
         }
     };
@@ -498,7 +498,7 @@ export function createScrollArea(
             const thumb = parts[vertical ? "thumb-y" : "thumb-x"];
             const onThumb =
                 thumb !== undefined &&
-                event.target instanceof Node &&
+                isNode(event.target) &&
                 thumb.contains(event.target);
             if (!onThumb) {
                 // the track: jump so the thumb's center is under the pointer, then drag

@@ -275,6 +275,25 @@ test("combobox / rejected-input: an input value the consumer refuses is not show
     await expect(options(page)).toHaveText(["Blueberry"]);
 });
 
+test("combobox / status: an Empty outside the Popup is a status while the list is closed too", async ({
+    page,
+}) => {
+    await openScenario(page, "/combobox/status");
+    const status = page.getByRole("status");
+    await expect(status).toHaveText("");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    await expect(status).toHaveAttribute("aria-atomic", "true");
+    await combobox(page).click();
+    await page.keyboard.type("xyz");
+    await expect(status).toHaveText("No fruit found.");
+    await expect(options(page)).toHaveCount(0);
+    for (let press = 0; press < 3; press += 1) {
+        await page.keyboard.press("Backspace");
+    }
+    await expect(status).toHaveText("");
+    await expect(options(page)).toHaveCount(7);
+});
+
 test.describe("combobox / filtered", () => {
     test.beforeEach(async ({ page }) => {
         await openScenario(page, "/combobox/filtered");

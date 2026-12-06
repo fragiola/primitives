@@ -75,6 +75,7 @@ import ComboboxLifecycle from "../scenarios/combobox/combobox-lifecycle.vue";
 import ComboboxMultiple from "../scenarios/combobox/combobox-multiple.vue";
 import ComboboxObjects from "../scenarios/combobox/combobox-objects.vue";
 import ComboboxRejectedInput from "../scenarios/combobox/combobox-rejected-input.vue";
+import ComboboxStatus from "../scenarios/combobox/combobox-status.vue";
 import CommandAsync from "../scenarios/command/command-async.vue";
 import CommandBasic from "../scenarios/command/command-basic.vue";
 import CommandDialog from "../scenarios/command/command-dialog.vue";
@@ -332,6 +333,7 @@ export const routes: Record<string, Component> = {
     "/combobox/auto-highlight": ComboboxAutoHighlight,
     "/combobox/controlled": ComboboxControlled,
     "/combobox/rejected-input": ComboboxRejectedInput,
+    "/combobox/status": ComboboxStatus,
     "/combobox/filtered": ComboboxFiltered,
     "/combobox/objects": ComboboxObjects,
     "/combobox/multiple": ComboboxMultiple,

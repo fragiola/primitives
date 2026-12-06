@@ -1,3 +1,5 @@
+import { isNode } from "./dom-node.ts";
+
 /**
  * Calls `onFocusOutside` when focus moves to an element outside every element of `elements()`
  * (spec/popover.md: a non-modal overlay closes when focus leaves it). Returns the cleanup.
@@ -9,7 +11,7 @@ export function watchFocusOutside(
 ): () => void {
     const onFocusIn = (event: FocusEvent) => {
         const target = event.target;
-        if (!(target instanceof Node)) {
+        if (!isNode(target)) {
             return;
         }
         if (!elements().some((element) => element?.contains(target) === true)) {

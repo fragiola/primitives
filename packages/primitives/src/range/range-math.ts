@@ -1,3 +1,5 @@
+import { decimalsOf } from "../number/decimals-of.ts";
+
 /** The bounds and step of a range (spec/slider.md, "API"). */
 export interface RangeOptions {
     min: number;
@@ -10,10 +12,17 @@ export interface ThumbOptions extends RangeOptions {
     minStepsBetweenValues: number;
 }
 
-/** Removes the floating-point noise of `min + n × step` (0.1 + 0.2), from the step's decimals. */
-function roundToStepPrecision(value: number, step: number): number {
-    const decimals = (String(step).split(".")[1] ?? "").length;
-    return Number(value.toFixed(decimals));
+/**
+ * Removes the floating-point noise of `min + n × step` (0.1 + 0.2), from the decimals of the
+ * bounds and the step: `min` 0.5 with `step` 1 keeps 1.5, a `step` of 1e-7 its seven decimals.
+ */
+function roundToStepPrecision(value: number, options: RangeOptions): number {
+    const decimals = Math.max(
+        decimalsOf(options.step),
+        decimalsOf(options.min),
+        decimalsOf(options.max),
+    );
+    return Number(value.toFixed(Math.min(decimals, 100)));
 }
 
 /** `value` snapped to `min + n × step` and clamped to `[min, max]`. */
@@ -21,7 +30,7 @@ export function snapToStep(value: number, options: RangeOptions): number {
     const { min, max, step } = options;
     const snapped = min + Math.round((value - min) / step) * step;
     const clamped = Math.min(Math.max(snapped, min), max);
-    return roundToStepPrecision(clamped, step);
+    return roundToStepPrecision(clamped, options);
 }
 
 /** Where `value` sits between `min` and `max`, in percent (0 to 100). */
@@ -86,11 +95,11 @@ export function thumbBounds(
         min:
             previous === undefined
                 ? options.min
-                : roundToStepPrecision(previous + gap, options.step),
+                : roundToStepPrecision(previous + gap, options),
         max:
             next === undefined
                 ? options.max
-                : roundToStepPrecision(next - gap, options.step),
+                : roundToStepPrecision(next - gap, options),
     };
 }
 

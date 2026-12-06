@@ -1,3 +1,4 @@
+import { isElement, isHTMLElement, isNode } from "../layers/dom-node.ts";
 import type { ToastManager, ToastObject } from "./toast-manager.ts";
 
 /** What a Viewport's watch reports and needs (spec/toast.md, "Viewport"). */
@@ -119,7 +120,7 @@ export function watchToastViewport<Data>(
             return;
         }
         const active = doc.activeElement;
-        if (active instanceof HTMLElement && viewport.contains(active)) {
+        if (isHTMLElement(active) && viewport.contains(active)) {
             active.blur();
         }
     };
@@ -172,7 +173,7 @@ export function watchToastViewport<Data>(
         const target = event.target;
         if (
             focused ||
-            !(target instanceof Element) ||
+            !isElement(target) ||
             !(target === viewport || isFocusVisible(target))
         ) {
             return;
@@ -183,7 +184,7 @@ export function watchToastViewport<Data>(
     };
     const onFocusOut = (event: FocusEvent) => {
         const next = event.relatedTarget;
-        if (!focused || (next instanceof Node && viewport.contains(next))) {
+        if (!focused || (isNode(next) && viewport.contains(next))) {
             return;
         }
         focused = false;
@@ -208,11 +209,11 @@ export function watchToastViewport<Data>(
             return;
         }
         const active = doc.activeElement;
-        if (active instanceof Node && viewport.contains(active)) {
+        if (isNode(active) && viewport.contains(active)) {
             return;
         }
         event.preventDefault();
-        previous = active instanceof HTMLElement ? active : null;
+        previous = isHTMLElement(active) ? active : null;
         viewport.focus({ preventScroll: true });
     };
     const onVisibility = () => {
@@ -237,7 +238,7 @@ export function watchToastViewport<Data>(
         focusAfterClose(root) {
             const active = doc.activeElement;
             if (
-                !(active instanceof Element) ||
+                !isElement(active) ||
                 !root.contains(active) ||
                 !isFocusVisible(active)
             ) {

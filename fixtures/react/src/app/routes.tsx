@@ -75,6 +75,7 @@ import { ComboboxLifecycle } from "../scenarios/combobox/combobox-lifecycle.tsx"
 import { ComboboxMultiple } from "../scenarios/combobox/combobox-multiple.tsx";
 import { ComboboxObjects } from "../scenarios/combobox/combobox-objects.tsx";
 import { ComboboxRejectedInput } from "../scenarios/combobox/combobox-rejected-input.tsx";
+import { ComboboxStatus } from "../scenarios/combobox/combobox-status.tsx";
 import { CommandAsync } from "../scenarios/command/command-async.tsx";
 import { CommandBasic } from "../scenarios/command/command-basic.tsx";
 import { CommandDialog } from "../scenarios/command/command-dialog.tsx";
@@ -334,6 +335,7 @@ export const routes: Record<
     "/combobox/auto-highlight": ComboboxAutoHighlight,
     "/combobox/controlled": ComboboxControlled,
     "/combobox/rejected-input": ComboboxRejectedInput,
+    "/combobox/status": ComboboxStatus,
     "/combobox/filtered": ComboboxFiltered,
     "/combobox/objects": ComboboxObjects,
     "/combobox/multiple": ComboboxMultiple,

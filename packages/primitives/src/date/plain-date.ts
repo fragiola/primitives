@@ -1,3 +1,5 @@
+import { utcDate } from "./utc-date.ts";
+
 /**
  * A calendar date with no time and no time zone (spec/calendar.md, "Dates"). `month` is 1–12.
  * Values are plain, immutable objects: every function returns a new one.
@@ -16,7 +18,7 @@ export interface DateRange {
 
 /** Builds a date, normalizing overflow (`{ month: 13 }` is January of the next year). */
 export function plainDate(year: number, month: number, day: number): PlainDate {
-    const date = new Date(Date.UTC(year, month - 1, day));
+    const date = utcDate(year, month, day);
     return {
         year: date.getUTCFullYear(),
         month: date.getUTCMonth() + 1,
@@ -73,5 +75,8 @@ export function fromIsoDate(text: string): PlainDate | null {
 
 /** A `Date` at local midnight of the day, for `Intl` formatting. */
 export function toLocalDate(date: PlainDate): Date {
-    return new Date(date.year, date.month - 1, date.day);
+    // the year is set, not given to the constructor, which reads 0–99 as 1900–1999
+    const local = new Date(2000, 0, 1);
+    local.setFullYear(date.year, date.month - 1, date.day);
+    return local;
 }

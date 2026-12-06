@@ -138,3 +138,111 @@ describe("formatNumber", () => {
         expect(formatNumber(null, { locale: "en-US" })).toBe("");
     });
 });
+
+// Issue #137: the text `Intl.NumberFormat` writes for a value in a locale and a format reads back
+// as that value
+describe("parseNumber reads back what the same locale and format wrote", () => {
+    const written = (
+        value: number,
+        locale: string,
+        format?: Intl.NumberFormatOptions,
+    ) => new Intl.NumberFormat(locale, format).format(value);
+
+    it.each<[string, Intl.NumberFormatOptions, number]>([
+        // no fraction digits in the format: the point is still the group
+        ["de-DE", { style: "currency", currency: "JPY" }, 1235],
+        ["de-DE", { style: "percent" }, 12.35],
+        ["pt-BR", { style: "percent" }, 12.35],
+        ["de-DE", { maximumFractionDigits: 0 }, 1235],
+        // a minus or a point inside the format's own words
+        [
+            "de-DE",
+            { style: "currency", currency: "USD", currencyDisplay: "name" },
+            1234.5,
+        ],
+        ["bg-BG", { style: "currency", currency: "BGN" }, 1234.5],
+        ["de-CH", { style: "unit", unit: "hour" }, 1234.5],
+        // another plural form of the unit
+        ["pl-PL", { style: "unit", unit: "inch", unitDisplay: "long" }, 7],
+    ])("%s %j", (locale, format, value) => {
+        const text = written(value, locale, format);
+        expect(parseNumber(text, { locale, format })).toBe(value);
+        expect(isNumberText(text, { locale, format })).toBe(true);
+    });
+
+    it("round-trips a sweep of locales, styles and values", () => {
+        const locales = [
+            "en-US",
+            "de-DE",
+            "pt-BR",
+            "fr-FR",
+            "de-CH",
+            "bg-BG",
+            "pl-PL",
+            "ru-RU",
+            "ar-EG",
+            "hi-IN",
+            "da-DK",
+            "ja-JP",
+        ];
+        const formats: (Intl.NumberFormatOptions | undefined)[] = [
+            undefined,
+            { maximumFractionDigits: 0 },
+            { style: "percent" },
+            { style: "percent", maximumFractionDigits: 2 },
+            { maximumSignificantDigits: 3 },
+        ];
+        for (const currency of ["USD", "EUR", "JPY", "BGN", "DKK", "CHF"]) {
+            for (const currencyDisplay of ["symbol", "code", "name"] as const) {
+                formats.push({ style: "currency", currency, currencyDisplay });
+            }
+            formats.push({
+                style: "currency",
+                currency,
+                currencySign: "accounting",
+            });
+        }
+        for (const unit of ["hour", "inch", "kilometer-per-hour", "liter"]) {
+            for (const unitDisplay of ["short", "long"] as const) {
+                formats.push({ style: "unit", unit, unitDisplay });
+            }
+        }
+        const failures: string[] = [];
+        for (const locale of locales) {
+            for (const format of formats) {
+                for (const sample of [0, 0.25, 1, 2, 7, 21, 1234.5, -1234.5]) {
+                    const value =
+                        format?.style === "percent" ? sample / 100 : sample;
+                    const text = written(value, locale, format);
+                    const parsed = parseNumber(text, { locale, format });
+                    // the format may round (`maximumFractionDigits`): what was read writes the
+                    // same text
+                    const back =
+                        parsed === null || Number.isNaN(parsed)
+                            ? String(parsed)
+                            : written(parsed, locale, format);
+                    if (back !== text) {
+                        failures.push(
+                            `${locale} ${JSON.stringify(format)} ${text} -> ${parsed}`,
+                        );
+                    }
+                }
+            }
+        }
+        expect(failures).toEqual([]);
+    });
+
+    it("still refuses text that is no word of the format", () => {
+        const options = {
+            locale: "de-DE",
+            format: {
+                style: "currency",
+                currency: "USD",
+                currencyDisplay: "name",
+            },
+        } as const;
+        expect(parseNumber("12 Dollar-US", options)).toBe(-12);
+        expect(parseNumber("12 Euro", options)).toBeNaN();
+        expect(parseNumber("-12 US-Dollar", options)).toBe(-12);
+    });
+});

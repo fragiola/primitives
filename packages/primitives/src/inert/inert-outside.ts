@@ -1,3 +1,5 @@
+import { isHTMLElement } from "../layers/dom-node.ts";
+
 /** A closed kept-mounted overlay's portal content. */
 function isHiddenPart(element: HTMLElement): boolean {
     return element.hidden && element.hasAttribute("data-primitives-part");
@@ -28,7 +30,7 @@ export function inertOutside(keep: readonly Element[]): () => void {
     }
     const walk = (parent: Element) => {
         for (const child of [...parent.children]) {
-            if (!(child instanceof HTMLElement) || child.tagName === "SCRIPT") {
+            if (!isHTMLElement(child) || child.tagName === "SCRIPT") {
                 continue;
             }
             if (keep.includes(child) || isHiddenPart(child)) {

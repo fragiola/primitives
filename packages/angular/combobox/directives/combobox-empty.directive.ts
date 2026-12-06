@@ -22,7 +22,7 @@ export class ComboboxEmpty {
 
     constructor() {
         const host = injectHost();
-        const kept = document.createDocumentFragment();
+        const kept = host.ownerDocument.createDocumentFragment();
         afterRenderEffect({
             write: () => {
                 const empty = this.root.empty();

@@ -35,6 +35,22 @@ function offenders(pattern: RegExp, list = sources): string[] {
         .map((file) => relative(root, file));
 }
 
+/** A global of the page read or called: `document.body`, `getComputedStyle(element)`. */
+const GLOBAL_CALL =
+    /(?<![\w$.])(document|window|globalThis|self|requestAnimationFrame|cancelAnimationFrame|getComputedStyle|matchMedia|crypto|localStorage|navigator)(?![\w$])\s*[.(]/;
+
+/**
+ * The page's `document` or `window` as a value, with no `.` or `(` after it. Only a name being
+ * declared with its type or its value may be spelled so (`document: Document`, `window?: Window`,
+ * `{ document: doc }`), unless it is the branch of a conditional (`ready ? window : null`).
+ */
+const GLOBAL_VALUE =
+    /(?<![\w$.])(document|window)(?![\w$])(?!\s*\??:)|\?\s*(document|window)(?![\w$])\s*:/;
+
+/** `instanceof` a constructor of the DOM, which belongs to one window. */
+const DOM_INSTANCEOF =
+    /\binstanceof\s+(?:[\w$]+\.)*(Node|Element|Document|DocumentFragment|ShadowRoot|Window|EventTarget|HTML\w*|SVG\w*|MathML\w*|(?!DOMException\b)[A-Z]\w*Event)\b/;
+
 // AGENTS.md rule 2: the toolkit is framework-free DOM behaviour and pure math.
 describe("the @fragiola/primitives boundary", () => {
     it("imports no framework", () => {
@@ -73,11 +89,52 @@ describe("the @fragiola/primitives boundary", () => {
     it("never touches the global document or window", () => {
         // an element's ownerDocument and defaultView only: a toolkit function works in an iframe,
         // a shadow root or a test's own document
-        expect(
-            offenders(
-                /(?<![\w$.])(document|window|globalThis|self|requestAnimationFrame|cancelAnimationFrame|getComputedStyle|matchMedia|crypto|localStorage|navigator)(?![\w$])\s*[.(]/,
-            ),
-        ).toEqual([]);
+        expect(offenders(GLOBAL_CALL)).toEqual([]);
+        // nor as a value (`defaultView ?? window`), which no `.` or `(` follows
+        expect(offenders(GLOBAL_VALUE)).toEqual([]);
+        for (const planted of [
+            "const view = element.ownerDocument.defaultView ?? window;",
+            "listen(document, handler);",
+            "const doc = document;",
+            "return [window];",
+            "const view = ready ? window : null;",
+        ]) {
+            expect(planted, planted).toMatch(GLOBAL_VALUE);
+        }
+        for (const allowed of [
+            "const view = doc.defaultView;",
+            "function open(document: Document, window?: Window) {}",
+            "watch({ document: doc, window: view });",
+            "const view = element.ownerDocument.defaultView;",
+        ]) {
+            expect(allowed, allowed).not.toMatch(GLOBAL_VALUE);
+        }
+    });
+
+    it("never asks whether a value was made by this window's constructors", () => {
+        // `instanceof Node` is false for a node of an iframe or of a popup window, whose `Node`
+        // is another one: `isNode`, `isElement`, `isHTMLElement` (src/layers/dom-node.ts) and an
+        // event's own fields hold in every window (Issue #141)
+        expect(offenders(DOM_INSTANCEOF)).toEqual([]);
+        for (const planted of [
+            "if (target instanceof Element) {}",
+            "if (!(node instanceof HTMLElement)) {}",
+            "event instanceof KeyboardEvent && event.key",
+            "target instanceof Node",
+            "active instanceof view.HTMLInputElement",
+            "root instanceof ShadowRoot",
+            "value instanceof SVGElement",
+        ]) {
+            expect(planted, planted).toMatch(DOM_INSTANCEOF);
+        }
+        for (const allowed of [
+            "type instanceof RegExp",
+            "value instanceof Date",
+            "error instanceof DOMException",
+            "isElement(target)",
+        ]) {
+            expect(allowed, allowed).not.toMatch(DOM_INSTANCEOF);
+        }
     });
 
     it("has no top-level side effects", () => {
