@@ -1,4 +1,12 @@
-import { Component, signal } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { Component, computed, signal } from "@angular/core";
+import {
+    AccordionHeader,
+    AccordionItem,
+    AccordionPanel,
+    AccordionRoot,
+    AccordionTrigger,
+} from "@fragiola/primitives-angular/accordion";
 import {
     AvatarFallback,
     AvatarRoot,
@@ -20,6 +28,11 @@ import {
     CheckboxIndicator,
     CheckboxRoot,
 } from "@fragiola/primitives-angular/checkbox";
+import {
+    CollapsiblePanel,
+    CollapsibleRoot,
+    CollapsibleTrigger,
+} from "@fragiola/primitives-angular/collapsible";
 import {
     DialogBackdrop,
     DialogClose,
@@ -46,12 +59,36 @@ import {
     MenuTrigger,
 } from "@fragiola/primitives-angular/menu";
 import {
+    MeterIndicator,
+    MeterLabel,
+    MeterRoot,
+    MeterTrack,
+    MeterValue,
+} from "@fragiola/primitives-angular/meter";
+import {
     NumberFieldDecrement,
     NumberFieldGroup,
     NumberFieldIncrement,
     NumberFieldInput,
     NumberFieldRoot,
 } from "@fragiola/primitives-angular/number-field";
+import {
+    OTPFieldInput,
+    OTPFieldRoot,
+} from "@fragiola/primitives-angular/otp-field";
+import {
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationNext,
+    PaginationPrevious,
+    type PaginationRangeItem,
+    PaginationRoot,
+} from "@fragiola/primitives-angular/pagination";
+import {
+    PasswordInputInput,
+    PasswordInputRoot,
+    PasswordInputVisibilityTrigger,
+} from "@fragiola/primitives-angular/password-input";
 import {
     ProgressIndicator,
     ProgressLabel,
@@ -61,6 +98,13 @@ import {
 } from "@fragiola/primitives-angular/progress";
 import { RadioIndicator, RadioRoot } from "@fragiola/primitives-angular/radio";
 import { RadioGroup } from "@fragiola/primitives-angular/radio-group";
+import { RatingItem, RatingRoot } from "@fragiola/primitives-angular/rating";
+import {
+    SegmentedControlIndicator,
+    SegmentedControlItem,
+    SegmentedControlItemText,
+    SegmentedControlRoot,
+} from "@fragiola/primitives-angular/segmented-control";
 import {
     SelectItem,
     SelectItemIndicator,
@@ -89,6 +133,15 @@ import {
     TabsRoot,
     TabsTab,
 } from "@fragiola/primitives-angular/tabs";
+import {
+    TagsInputClearTrigger,
+    TagsInputControl,
+    TagsInputInput,
+    TagsInputRoot,
+    TagsInputTag,
+    TagsInputTagRemove,
+    TagsInputTagText,
+} from "@fragiola/primitives-angular/tags-input";
 import { Toggle } from "@fragiola/primitives-angular/toggle";
 import { ToggleGroup } from "@fragiola/primitives-angular/toggle-group";
 import {
@@ -127,19 +180,106 @@ const ALERTS = [
     { value: "mentions", label: "Mentions only" },
     { value: "none", label: "Nothing" },
 ];
+const SLOTS = [1, 2, 3, 4, 5, 6];
+const QUESTIONS = [
+    {
+        question: "Does it ship any CSS?",
+        answer: "No. The primitives render behaviour and ARIA; every class on this page is the example's.",
+    },
+    {
+        question: "Which frameworks does it support?",
+        answer: "React, Vue and Angular, each written natively from the same spec.",
+    },
+    {
+        question: "Is it accessible?",
+        answer: "Each component follows its WAI-ARIA pattern: roles, keyboard and focus.",
+    },
+    {
+        question: "Can I use only one component?",
+        answer: "Yes. Every component is its own entry, so an app ships only what it imports.",
+    },
+    {
+        question: "How do I style a state?",
+        answer: "Through data attributes such as data-open, data-checked and data-disabled.",
+    },
+    {
+        question: "Does it render on a server?",
+        answer: "Yes. Every component renders on a server and hydrates in the browser.",
+    },
+    {
+        question: "Is there a date library inside?",
+        answer: "No. Dates are plain values and the locale comes from Intl.",
+    },
+    {
+        question: "Do overlays trap focus?",
+        answer: "A modal dialog does; a popover, a menu and a tooltip do not.",
+    },
+    {
+        question: "How is it tested?",
+        answer: "One conformance suite runs against the three frameworks.",
+    },
+];
+const PAGE_SIZE = 3;
+const PRIORITIES = [
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High" },
+];
+const STAR =
+    "M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z";
+/** A star's name: "1 star", "2 stars", ... */
+const starName = (index: number) => (index === 1 ? "1 star" : `${index} stars`);
 const MEMBERS = [
     { initials: "AL", name: "Ada Lovelace" },
     { initials: "GH", name: "Grace Hopper" },
     { initials: "KJ", name: "Katherine Johnson" },
 ];
 
-// A few of the primitives on one page, the way an app composes them: a calendar, a form of five
-// controls, tabs over a progress bar, a toggle group and avatars, a menu, a tooltip and a modal
-// dialog, then a radio group and a checkbox. Each keeps the keyboard, focus and ARIA of its own
-// pattern.
+// Many of the primitives on one page, the way an app composes them. First row: a calendar, a form
+// of five controls, tabs over a progress bar, a toggle group and avatars, a menu, a tooltip and a
+// modal dialog, a radio group and a checkbox. Second row: a password input and a one-time code, an
+// accordion with its pager, then a rating, a tags input, a segmented control, a meter and a
+// collapsible. Each keeps the keyboard, focus and ARIA of its own pattern.
 @Component({
     selector: "example-showcase",
     imports: [
+        NgTemplateOutlet,
+        PasswordInputRoot,
+        PasswordInputInput,
+        PasswordInputVisibilityTrigger,
+        OTPFieldRoot,
+        OTPFieldInput,
+        AccordionRoot,
+        AccordionItem,
+        AccordionHeader,
+        AccordionTrigger,
+        AccordionPanel,
+        PaginationRoot,
+        PaginationItem,
+        PaginationEllipsis,
+        PaginationPrevious,
+        PaginationNext,
+        RatingRoot,
+        RatingItem,
+        TagsInputRoot,
+        TagsInputControl,
+        TagsInputTag,
+        TagsInputTagText,
+        TagsInputTagRemove,
+        TagsInputInput,
+        TagsInputClearTrigger,
+        SegmentedControlRoot,
+        SegmentedControlItem,
+        SegmentedControlItemText,
+        SegmentedControlIndicator,
+        MeterRoot,
+        MeterLabel,
+        MeterValue,
+        MeterTrack,
+        MeterIndicator,
+        CollapsibleRoot,
+        CollapsibleTrigger,
+        CollapsiblePanel,
         CalendarRoot,
         CalendarPrevButton,
         CalendarHeading,
@@ -401,6 +541,125 @@ const MEMBERS = [
                     </div>
                 </section>
             </div>
+
+            <!-- Signing in: an email, a password that can be shown, and a six-digit code. -->
+            <section aria-labelledby="sign-in" [class]="styles.card">
+                <h2 id="sign-in" [class]="styles.heading">Sign in</h2>
+                <form [class]="styles.signIn" (submit)="signIn($event)">
+                    <div [class]="styles.stack">
+                        <label for="email" [class]="styles.label">Email</label>
+                        <input id="email" name="email" type="email" autocomplete="username" value="ada@example.com" [class]="styles.email" />
+                    </div>
+                    <div [class]="styles.stack">
+                        <label for="password" [class]="styles.label">Password</label>
+                        <div passwordInputRoot [id]="'password'" [name]="'password'" [class]="styles.passwordInput.root">
+                            <input passwordInputInput autocomplete="current-password" [class]="styles.passwordInput.input" />
+                            <button passwordInputVisibilityTrigger aria-label="Show password" [class]="styles.passwordInput.visibilityTrigger">
+                                <svg [attr.class]="styles.passwordInput.show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg [attr.class]="styles.passwordInput.hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                    <path d="M3 3l18 18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div [class]="styles.stack">
+                        <label label id="code-label" for="code" [class]="styles.label">Verification code</label>
+                        <div otpFieldRoot [id]="'code'" [length]="6" aria-labelledby="code-label" (valueComplete)="signInStatus.set('Code ' + $event.value + ' entered.')" [class]="styles.otpField.root">
+                            @for (slot of slots; track slot) {
+                                <input otpFieldInput [attr.aria-label]="'Digit ' + slot + ' of 6'" [class]="styles.otpField.input" />
+                            }
+                        </div>
+                    </div>
+                    <button type="submit" [class]="styles.submit">Sign in</button>
+                    <p role="status" [class]="styles.text">{{ signInStatus() }}</p>
+                </form>
+            </section>
+
+            <!-- Questions three at a time: an accordion, and the pager that chooses its page. -->
+            <section aria-labelledby="faq" [class]="styles.card">
+                <h2 id="faq" [class]="styles.heading">Questions</h2>
+                <div accordionRoot [defaultValue]="openQuestion" [class]="styles.accordion.root">
+                    @for (item of questions(); track item.question) {
+                        <div accordionItem [value]="item.question" [class]="styles.accordion.item">
+                            <h3 accordionHeader [class]="styles.accordion.header">
+                                <button accordionTrigger [class]="styles.accordion.trigger">{{ item.question }}</button>
+                            </h3>
+                            <div *accordionPanel [class]="styles.accordion.panel">
+                                <p [class]="styles.text">{{ item.answer }}</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <nav paginationRoot #pager="paginationRoot" aria-label="Questions pages" [total]="questionCount" [pageSize]="pageSize" [(page)]="page" [class]="styles.pagination.root">
+                    <div [class]="styles.pagination.list">
+                        <button paginationPrevious aria-label="Previous page" [class]="styles.pagination.control">‹</button>
+                        @for (item of pager.items(); track pageKey(item)) {
+                            @if (item.type === "page") {
+                                <button paginationItem [value]="item.value" [class]="styles.pagination.item">{{ item.value }}</button>
+                            } @else {
+                                <span paginationEllipsis [class]="styles.pagination.ellipsis">…</span>
+                            }
+                        }
+                        <button paginationNext aria-label="Next page" [class]="styles.pagination.control">›</button>
+                    </div>
+                </nav>
+            </section>
+
+            <!-- A review: stars, labels typed as tags, a priority, the quota and a section that folds. -->
+            <section aria-labelledby="feedback" [class]="styles.card">
+                <h2 id="feedback" [class]="styles.heading">Feedback</h2>
+                <ng-template #star>
+                    <svg [attr.class]="styles.rating.star" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="starPath" /></svg>
+                    <span [class]="styles.rating.fill" aria-hidden="true"><svg [attr.class]="styles.rating.star" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="starPath" /></svg></span>
+                </ng-template>
+                <div [class]="styles.stack">
+                    <span id="score-label" [class]="styles.label">Your rating</span>
+                    <div ratingRoot #rating="ratingRoot" aria-labelledby="score-label" [(value)]="score" [class]="styles.rating.root">
+                        @for (index of rating.items(); track index) {
+                            <button ratingItem [index]="index" [attr.aria-label]="starName(index)" [class]="styles.rating.item"><ng-container *ngTemplateOutlet="star" /></button>
+                        }
+                    </div>
+                </div>
+                <div [class]="styles.stack">
+                    <label for="labels" [class]="styles.label">Labels</label>
+                    <div tagsInputRoot #tags="tagsInputRoot" [defaultValue]="initialLabels" [class]="styles.tagsInput.root">
+                        <div tagsInputControl [class]="styles.tagsInput.control">
+                            @for (tag of tags.tags(); track $index) {
+                                <div tagsInputTag [index]="$index" [class]="styles.tagsInput.tag">
+                                    <span tagsInputTagText [class]="styles.tagsInput.tagText">{{ tag }}</span>
+                                    <button tagsInputTagRemove [attr.aria-label]="'Remove ' + tag" [class]="styles.tagsInput.tagRemove">×</button>
+                                </div>
+                            }
+                            <input tagsInputInput id="labels" [class]="styles.tagsInput.input" />
+                        </div>
+                        <button tagsInputClearTrigger aria-label="Clear labels" [class]="styles.tagsInput.clearTrigger">×</button>
+                    </div>
+                </div>
+                <div [class]="styles.stack">
+                    <span id="priority-label" [class]="styles.label">Priority</span>
+                    <div segmentedControlRoot aria-labelledby="priority-label" defaultValue="medium" [class]="styles.segmentedControl.root">
+                        @for (priority of priorities; track priority.value) {
+                            <button segmentedControlItem [value]="priority.value" [class]="styles.segmentedControl.item"><span segmentedControlItemText [class]="styles.segmentedControl.itemText">{{ priority.label }}</span></button>
+                        }
+                        <span *segmentedControlIndicator [class]="styles.segmentedControl.indicator"></span>
+                    </div>
+                </div>
+                <div meterRoot [value]="384" [max]="512" [format]="gigabytes" [class]="styles.meter.root">
+                    <span meterLabel [class]="styles.meter.label">Quota</span>
+                    <span meterValue [class]="styles.meter.value"></span>
+                    <div meterTrack [class]="styles.meter.track"><div meterIndicator [class]="styles.meter.indicator"></div></div>
+                </div>
+                <div collapsibleRoot [defaultOpen]="true" [class]="styles.collapsible.root">
+                    <button collapsibleTrigger [class]="styles.collapsible.trigger">Details</button>
+                    <div *collapsiblePanel [class]="styles.collapsible.panel">
+                        <p [class]="styles.text">The quota resets on the first day of each month.</p>
+                    </div>
+                </div>
+            </section>
         </div>
     `,
 })
@@ -414,6 +673,30 @@ export default class Showcase {
     protected readonly alerts = ALERTS;
     protected readonly members = MEMBERS;
     protected readonly day = signal<PlainDate | null>(null);
+    protected readonly slots = SLOTS;
+    protected readonly signInStatus = signal("Enter the code we sent you.");
+    protected readonly questionCount = QUESTIONS.length;
+    protected readonly pageSize = PAGE_SIZE;
+    protected readonly openQuestion = [QUESTIONS[0]?.question ?? ""];
+    protected readonly page = signal(1);
+    protected readonly questions = computed(() =>
+        QUESTIONS.slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE),
+    );
+    protected readonly starPath = STAR;
+    protected readonly starName = starName;
+    protected readonly score = signal(4);
+    protected readonly initialLabels = ["design", "docs"];
+    protected readonly priorities = PRIORITIES;
+
+    protected signIn(event: Event): void {
+        event.preventDefault();
+        const data = new FormData(event.target as HTMLFormElement);
+        this.signInStatus.set(`Signed in as ${String(data.get("email"))}.`);
+    }
+
+    protected pageKey(item: PaginationRangeItem): string | number {
+        return item.type === "page" ? item.value : item.position;
+    }
 
     protected weekKey(week: readonly PlainDate[]): string {
         return week.map(iso).join();

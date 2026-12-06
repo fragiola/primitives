@@ -1,18 +1,27 @@
+import { Accordion } from "@fragiola/primitives-react/accordion";
 import { Avatar } from "@fragiola/primitives-react/avatar";
 import { Calendar, type PlainDate } from "@fragiola/primitives-react/calendar";
 import { Checkbox } from "@fragiola/primitives-react/checkbox";
+import { Collapsible } from "@fragiola/primitives-react/collapsible";
 import { Dialog } from "@fragiola/primitives-react/dialog";
 import { Field } from "@fragiola/primitives-react/field";
 import { Label } from "@fragiola/primitives-react/label";
 import { Menu } from "@fragiola/primitives-react/menu";
+import { Meter } from "@fragiola/primitives-react/meter";
 import { NumberField } from "@fragiola/primitives-react/number-field";
+import { OTPField } from "@fragiola/primitives-react/otp-field";
+import { Pagination } from "@fragiola/primitives-react/pagination";
+import { PasswordInput } from "@fragiola/primitives-react/password-input";
 import { Progress } from "@fragiola/primitives-react/progress";
 import { Radio } from "@fragiola/primitives-react/radio";
 import { RadioGroup } from "@fragiola/primitives-react/radio-group";
+import { Rating } from "@fragiola/primitives-react/rating";
+import { SegmentedControl } from "@fragiola/primitives-react/segmented-control";
 import { Select } from "@fragiola/primitives-react/select";
 import { Slider } from "@fragiola/primitives-react/slider";
 import { Switch } from "@fragiola/primitives-react/switch";
 import { Tabs } from "@fragiola/primitives-react/tabs";
+import { TagsInput } from "@fragiola/primitives-react/tags-input";
 import { Toggle } from "@fragiola/primitives-react/toggle";
 import { ToggleGroup } from "@fragiola/primitives-react/toggle-group";
 import { Tooltip } from "@fragiola/primitives-react/tooltip";
@@ -45,6 +54,55 @@ const ALERTS = [
     { value: "mentions", label: "Mentions only" },
     { value: "none", label: "Nothing" },
 ];
+const SLOTS = [1, 2, 3, 4, 5, 6];
+const QUESTIONS = [
+    {
+        question: "Does it ship any CSS?",
+        answer: "No. The primitives render behaviour and ARIA; every class on this page is the example's.",
+    },
+    {
+        question: "Which frameworks does it support?",
+        answer: "React, Vue and Angular, each written natively from the same spec.",
+    },
+    {
+        question: "Is it accessible?",
+        answer: "Each component follows its WAI-ARIA pattern: roles, keyboard and focus.",
+    },
+    {
+        question: "Can I use only one component?",
+        answer: "Yes. Every component is its own entry, so an app ships only what it imports.",
+    },
+    {
+        question: "How do I style a state?",
+        answer: "Through data attributes such as data-open, data-checked and data-disabled.",
+    },
+    {
+        question: "Does it render on a server?",
+        answer: "Yes. Every component renders on a server and hydrates in the browser.",
+    },
+    {
+        question: "Is there a date library inside?",
+        answer: "No. Dates are plain values and the locale comes from Intl.",
+    },
+    {
+        question: "Do overlays trap focus?",
+        answer: "A modal dialog does; a popover, a menu and a tooltip do not.",
+    },
+    {
+        question: "How is it tested?",
+        answer: "One conformance suite runs against the three frameworks.",
+    },
+];
+const PAGE_SIZE = 3;
+const PRIORITIES = [
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High" },
+];
+const STAR =
+    "M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z";
+/** A star's name: "1 star", "2 stars", ... */
+const starName = (index: number) => (index === 1 ? "1 star" : `${index} stars`);
 const MEMBERS = [
     { initials: "AL", name: "Ada Lovelace" },
     { initials: "GH", name: "Grace Hopper" },
@@ -425,10 +483,351 @@ function Notifications() {
     );
 }
 
-// A few of the primitives on one page, the way an app composes them: a calendar, a form of five
-// controls, tabs over a progress bar, a toggle group and avatars, a menu, a tooltip and a modal
-// dialog, then a radio group and a checkbox. Each keeps the keyboard, focus and ARIA of its own
-// pattern.
+/** Signing in: an email, a password that can be shown, and a six-digit code. */
+function SignIn() {
+    const [status, setStatus] = useState("Enter the code we sent you.");
+    return (
+        <section aria-labelledby="sign-in" className={styles.card}>
+            <h2 id="sign-in" className={styles.heading}>
+                Sign in
+            </h2>
+            <form
+                className={styles.signIn}
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    const data = new FormData(event.currentTarget);
+                    setStatus(`Signed in as ${String(data.get("email"))}.`);
+                }}
+            >
+                <div className={styles.stack}>
+                    <label htmlFor="email" className={styles.label}>
+                        Email
+                    </label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="username"
+                        defaultValue="ada@example.com"
+                        className={styles.email}
+                    />
+                </div>
+                <div className={styles.stack}>
+                    <label htmlFor="password" className={styles.label}>
+                        Password
+                    </label>
+                    <PasswordInput.Root
+                        id="password"
+                        name="password"
+                        className={styles.passwordInput.root}
+                    >
+                        <PasswordInput.Input
+                            autoComplete="current-password"
+                            className={styles.passwordInput.input}
+                        />
+                        <PasswordInput.VisibilityTrigger
+                            aria-label="Show password"
+                            className={styles.passwordInput.visibilityTrigger}
+                        >
+                            <svg
+                                className={styles.passwordInput.show}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <svg
+                                className={styles.passwordInput.hide}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                <path d="M3 3l18 18" />
+                            </svg>
+                        </PasswordInput.VisibilityTrigger>
+                    </PasswordInput.Root>
+                </div>
+                <div className={styles.stack}>
+                    <Label
+                        id="code-label"
+                        htmlFor="code"
+                        className={styles.label}
+                    >
+                        Verification code
+                    </Label>
+                    <OTPField.Root
+                        id="code"
+                        length={6}
+                        aria-labelledby="code-label"
+                        onValueComplete={(code) =>
+                            setStatus(`Code ${code} entered.`)
+                        }
+                        className={styles.otpField.root}
+                    >
+                        {SLOTS.map((slot) => (
+                            <OTPField.Input
+                                key={slot}
+                                aria-label={`Digit ${slot} of 6`}
+                                className={styles.otpField.input}
+                            />
+                        ))}
+                    </OTPField.Root>
+                </div>
+                <button type="submit" className={styles.submit}>
+                    Sign in
+                </button>
+                <p role="status" className={styles.text}>
+                    {status}
+                </p>
+            </form>
+        </section>
+    );
+}
+
+/** Questions three at a time: an accordion, and the pager that chooses its page. */
+function Faq() {
+    const [page, setPage] = useState(1);
+    const questions = QUESTIONS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    return (
+        <section aria-labelledby="faq" className={styles.card}>
+            <h2 id="faq" className={styles.heading}>
+                Questions
+            </h2>
+            <Accordion.Root
+                defaultValue={[QUESTIONS[0]?.question ?? ""]}
+                className={styles.accordion.root}
+            >
+                {questions.map((item) => (
+                    <Accordion.Item
+                        key={item.question}
+                        value={item.question}
+                        className={styles.accordion.item}
+                    >
+                        <Accordion.Header className={styles.accordion.header}>
+                            <Accordion.Trigger
+                                className={styles.accordion.trigger}
+                            >
+                                {item.question}
+                            </Accordion.Trigger>
+                        </Accordion.Header>
+                        <Accordion.Panel className={styles.accordion.panel}>
+                            <p className={styles.text}>{item.answer}</p>
+                        </Accordion.Panel>
+                    </Accordion.Item>
+                ))}
+            </Accordion.Root>
+            <Pagination.Root
+                aria-label="Questions pages"
+                total={QUESTIONS.length}
+                pageSize={PAGE_SIZE}
+                page={page}
+                onPageChange={setPage}
+                className={styles.pagination.root}
+            >
+                {({ items }) => (
+                    <div className={styles.pagination.list}>
+                        <Pagination.Previous
+                            aria-label="Previous page"
+                            className={styles.pagination.control}
+                        >
+                            ‹
+                        </Pagination.Previous>
+                        {items.map((item) =>
+                            item.type === "page" ? (
+                                <Pagination.Item
+                                    key={item.value}
+                                    value={item.value}
+                                    className={styles.pagination.item}
+                                >
+                                    {item.value}
+                                </Pagination.Item>
+                            ) : (
+                                <Pagination.Ellipsis
+                                    key={item.position}
+                                    className={styles.pagination.ellipsis}
+                                >
+                                    …
+                                </Pagination.Ellipsis>
+                            ),
+                        )}
+                        <Pagination.Next
+                            aria-label="Next page"
+                            className={styles.pagination.control}
+                        >
+                            ›
+                        </Pagination.Next>
+                    </div>
+                )}
+            </Pagination.Root>
+        </section>
+    );
+}
+
+/** A review: stars, labels typed as tags, a priority, the quota and a section that folds. */
+function Feedback() {
+    const [score, setScore] = useState(4);
+    return (
+        <section aria-labelledby="feedback" className={styles.card}>
+            <h2 id="feedback" className={styles.heading}>
+                Feedback
+            </h2>
+            <div className={styles.stack}>
+                <span id="score-label" className={styles.label}>
+                    Your rating
+                </span>
+                <Rating.Root
+                    aria-labelledby="score-label"
+                    value={score}
+                    onValueChange={setScore}
+                    className={styles.rating.root}
+                >
+                    {({ items }) =>
+                        items.map((index) => (
+                            <Rating.Item
+                                key={index}
+                                index={index}
+                                aria-label={starName(index)}
+                                className={styles.rating.item}
+                            >
+                                <svg
+                                    className={styles.rating.star}
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d={STAR} />
+                                </svg>
+                                <span
+                                    className={styles.rating.fill}
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        className={styles.rating.star}
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d={STAR} />
+                                    </svg>
+                                </span>
+                            </Rating.Item>
+                        ))
+                    }
+                </Rating.Root>
+            </div>
+            <div className={styles.stack}>
+                <label htmlFor="labels" className={styles.label}>
+                    Labels
+                </label>
+                <TagsInput.Root
+                    defaultValue={["design", "docs"]}
+                    className={styles.tagsInput.root}
+                >
+                    {({ value }) => (
+                        <>
+                            <TagsInput.Control
+                                className={styles.tagsInput.control}
+                            >
+                                {value.map((tag, index) => (
+                                    <TagsInput.Tag
+                                        // biome-ignore lint/suspicious/noArrayIndexKey: a tag is its place in the value
+                                        key={index}
+                                        index={index}
+                                        className={styles.tagsInput.tag}
+                                    >
+                                        <TagsInput.TagText
+                                            className={styles.tagsInput.tagText}
+                                        >
+                                            {tag}
+                                        </TagsInput.TagText>
+                                        <TagsInput.TagRemove
+                                            aria-label={`Remove ${tag}`}
+                                            className={
+                                                styles.tagsInput.tagRemove
+                                            }
+                                        >
+                                            ×
+                                        </TagsInput.TagRemove>
+                                    </TagsInput.Tag>
+                                ))}
+                                <TagsInput.Input
+                                    id="labels"
+                                    className={styles.tagsInput.input}
+                                />
+                            </TagsInput.Control>
+                            <TagsInput.ClearTrigger
+                                aria-label="Clear labels"
+                                className={styles.tagsInput.clearTrigger}
+                            >
+                                ×
+                            </TagsInput.ClearTrigger>
+                        </>
+                    )}
+                </TagsInput.Root>
+            </div>
+            <div className={styles.stack}>
+                <span id="priority-label" className={styles.label}>
+                    Priority
+                </span>
+                <SegmentedControl.Root
+                    aria-labelledby="priority-label"
+                    defaultValue="medium"
+                    className={styles.segmentedControl.root}
+                >
+                    {PRIORITIES.map((priority) => (
+                        <SegmentedControl.Item
+                            key={priority.value}
+                            value={priority.value}
+                            className={styles.segmentedControl.item}
+                        >
+                            <SegmentedControl.ItemText
+                                className={styles.segmentedControl.itemText}
+                            >
+                                {priority.label}
+                            </SegmentedControl.ItemText>
+                        </SegmentedControl.Item>
+                    ))}
+                    <SegmentedControl.Indicator
+                        className={styles.segmentedControl.indicator}
+                    />
+                </SegmentedControl.Root>
+            </div>
+            <Meter.Root
+                value={384}
+                max={512}
+                format={GIGABYTES}
+                className={styles.meter.root}
+            >
+                <Meter.Label className={styles.meter.label}>Quota</Meter.Label>
+                <Meter.Value className={styles.meter.value} />
+                <Meter.Track className={styles.meter.track}>
+                    <Meter.Indicator className={styles.meter.indicator} />
+                </Meter.Track>
+            </Meter.Root>
+            <Collapsible.Root defaultOpen className={styles.collapsible.root}>
+                <Collapsible.Trigger className={styles.collapsible.trigger}>
+                    Details
+                </Collapsible.Trigger>
+                <Collapsible.Panel className={styles.collapsible.panel}>
+                    <p className={styles.text}>
+                        The quota resets on the first day of each month.
+                    </p>
+                </Collapsible.Panel>
+            </Collapsible.Root>
+        </section>
+    );
+}
+
+// Many of the primitives on one page, the way an app composes them. First row: a calendar, a form
+// of five controls, tabs over a progress bar, a toggle group and avatars, a menu, a tooltip and a
+// modal dialog, a radio group and a checkbox. Second row: a password input and a one-time code, an
+// accordion with its pager, then a rating, a tags input, a segmented control, a meter and a
+// collapsible. Each keeps the keyboard, focus and ARIA of its own pattern.
 export default function Showcase() {
     return (
         <div className={styles.grid}>
@@ -438,6 +837,9 @@ export default function Showcase() {
                 <Team />
                 <Notifications />
             </div>
+            <SignIn />
+            <Faq />
+            <Feedback />
         </div>
     );
 }
