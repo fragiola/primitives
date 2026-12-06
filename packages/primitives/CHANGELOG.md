@@ -1,5 +1,19 @@
 # @fragiola/primitives
 
+## 0.3.1
+
+### Patch Changes
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`ca8eabe`](https://github.com/fragiola/primitives/commit/ca8eabe362523ecd1fed273b7bc7bfa7f43cd1de) Thanks [@maurodesouza](https://github.com/maurodesouza)! - The `/date` math is right for the years 0 to 99: `plainDate`, `fromIsoDate`, `addDays`, `addMonths`, `daysInMonth`, `dayOfWeek`, `monthGrid` and `toLocalDate` no longer read them as 1900–1999 (`0026-11-23` came back as 1926, with 1926's weekdays and month lengths). A date field already takes a typed year 26 as the year 26; its calendar now agrees. No API change.
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`527d716`](https://github.com/fragiola/primitives/commit/527d716191d8c75a03d8a54fd9db2bce21af1f0f) Thanks [@maurodesouza](https://github.com/maurodesouza)! - `parseNumber` reads back the text its own locale and format wrote. The group and decimal separators no longer depend on the format's fraction digits (de-DE `1.235 %`, `1.235 ¥` and `maximumFractionDigits: 0` read the point as the group), a currency's name or a unit is read as a whole before any sign or separator (`1.234,50 US-Dollar`, `1234,50 лв.`, `1’234.5 Std.`), every plural form of a unit or a currency's name is accepted (`7 cali`), and a number a locale writes with no digit (Arabic's one hour) is read. No API change; NumberField in React, Vue and Angular inherits it.
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`e801bef`](https://github.com/fragiola/primitives/commit/e801bef26141159c2fd9b448fed5f320c11031a9) Thanks [@maurodesouza](https://github.com/maurodesouza)! - Selecting all (`applySelection` with `{ type: "all" }`, Ctrl+A in a Listbox) takes one pass over the options when most of them are already selected: it tested membership with arrays, which was quadratic (50,000 options all selected: seconds; now milliseconds). Same result and order; no API change.
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`e1611bb`](https://github.com/fragiola/primitives/commit/e1611bb45d53d8a5a23e9945121d856cfac9ea2a) Thanks [@maurodesouza](https://github.com/maurodesouza)! - A slider's values stay on `min + n × step` inside `[min, max]` when `min` has more decimals than `step` (`min` 0.5 with `step` 1 gave 2 for 1.5, 11 above a `max` of 10.5 and 1 at the start), and a `step` written with an exponent (`1e-7`) no longer snaps every value to 0. `snapToStep`, `valueAtFraction`, `thumbBounds` and `moveThumb` round to the decimals of the bounds and the step. No API change; Slider, ColorSlider and ColorArea in React, Vue and Angular inherit it.
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`06a191e`](https://github.com/fragiola/primitives/commit/06a191ec074cf1531aac1c20b6ce954de5ad8a2d) Thanks [@maurodesouza](https://github.com/maurodesouza)! - The toolkit works on the elements of another window (an iframe, a popup window) while its code runs in the host page, as its docs say. Its `instanceof Node | Element | HTMLElement | KeyboardEvent` checks asked for this window's constructors, so there a press inside a layer counted as a press outside it, `inertOutside` made nothing inert, `watchFocusOutside` never fired, a focus trap pulled back focus that moved inside it and `interceptEscape` saw no key; the same checks in the swipe, scroll area, toast, carousel and hover mechanisms are fixed with them. `startDrag` no longer falls back to the global `window`. Same-window behaviour is unchanged; no API change.
+
 ## 0.3.0
 
 ### Patch Changes

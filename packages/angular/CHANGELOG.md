@@ -1,5 +1,13 @@
 # @fragiola/primitives-angular
 
+## 0.3.1
+
+### Patch Changes
+
+- [#144](https://github.com/fragiola/primitives/pull/144) [`bbde4e3`](https://github.com/fragiola/primitives/commit/bbde4e363487b000c82cc9e776a3f46b6e86b2f5) Thanks [@maurodesouza](https://github.com/maurodesouza)! - Angular's `[comboboxEmpty]` renders on a server: it took its fragment from the global `document`, so a Combobox whose Empty is rendered outside the Portal threw `ReferenceError: document is not defined` in a server render. It uses its host's own document now, as Autocomplete's Empty.
+- Updated dependencies [[`ca8eabe`](https://github.com/fragiola/primitives/commit/ca8eabe362523ecd1fed273b7bc7bfa7f43cd1de), [`527d716`](https://github.com/fragiola/primitives/commit/527d716191d8c75a03d8a54fd9db2bce21af1f0f), [`e801bef`](https://github.com/fragiola/primitives/commit/e801bef26141159c2fd9b448fed5f320c11031a9), [`e1611bb`](https://github.com/fragiola/primitives/commit/e1611bb45d53d8a5a23e9945121d856cfac9ea2a), [`06a191e`](https://github.com/fragiola/primitives/commit/06a191ec074cf1531aac1c20b6ce954de5ad8a2d)]:
+  - @fragiola/primitives@0.3.1
+
 ## 0.3.0
 
 ### Patch Changes
