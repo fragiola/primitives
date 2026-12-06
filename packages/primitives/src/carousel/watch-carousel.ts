@@ -1,5 +1,6 @@
 import { type Direction, getDirection } from "../direction/direction.ts";
 import { getTabbables } from "../focus/tabbable.ts";
+import { isElement, isNode } from "../layers/dom-node.ts";
 import { startDrag } from "../pointer/drag-session.ts";
 import { SWIPE_FLICK_VELOCITY } from "../swipe/swipe-release.ts";
 import { SWIPE_LOCK_DISTANCE } from "../swipe/watch-swipe.ts";
@@ -172,9 +173,7 @@ export function watchCarousel(
 
     const onPointerOver = (event: PointerEvent) => {
         const target = event.target;
-        const next = !(
-            target instanceof Element && options.hoverExempt?.(target)
-        );
+        const next = !(isElement(target) && options.hoverExempt?.(target));
         if (next !== hovered) {
             hovered = next;
             options.onHoverChange(next);
@@ -208,15 +207,11 @@ export function watchCarousel(
     };
     const onFocusIn = (event: FocusEvent) => {
         const from = event.relatedTarget;
-        if (from instanceof Node && root.contains(from)) {
+        if (isNode(from) && root.contains(from)) {
             return;
         }
         const target = event.target;
-        if (
-            pressing &&
-            target instanceof Element &&
-            options.hoverExempt?.(target)
-        ) {
+        if (pressing && isElement(target) && options.hoverExempt?.(target)) {
             return;
         }
         options.onFocusIn(event);
@@ -265,7 +260,7 @@ export function watchCarousel(
             event.button !== 0 ||
             !event.isPrimary ||
             !options.allowMouseDrag() ||
-            !(target instanceof Element) ||
+            !isElement(target) ||
             target.closest(INTERACTIVE) !== null
         ) {
             return;

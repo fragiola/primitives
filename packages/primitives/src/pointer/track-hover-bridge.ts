@@ -1,3 +1,4 @@
+import { isNode } from "../layers/dom-node.ts";
 import { isInHoverBridge } from "./hover-bridge.ts";
 import { watchPointerExit } from "./watch-pointer-exit.ts";
 
@@ -27,8 +28,7 @@ export function trackHoverBridge(
         const inside =
             popup !== null
                 ? isInHoverBridge(point, trigger, popup)
-                : event.target instanceof Node &&
-                  trigger.contains(event.target);
+                : isNode(event.target) && trigger.contains(event.target);
         if (inside) {
             callbacks.inside();
         } else {

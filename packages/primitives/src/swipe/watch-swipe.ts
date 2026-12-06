@@ -1,3 +1,5 @@
+import { isElement, isHTMLElement } from "../layers/dom-node.ts";
+
 /** A direction a swipe moves in: the edge it dismisses towards (spec/drawer.md, "Swipe"). */
 export type SwipeDirection = "up" | "down" | "left" | "right";
 
@@ -77,7 +79,7 @@ function scrollsFirst(
         node !== null && node !== root.parentElement;
         node = node.parentElement
     ) {
-        if (!(node instanceof HTMLElement)) {
+        if (!isHTMLElement(node)) {
             continue;
         }
         const overflow =
@@ -270,7 +272,7 @@ export function watchSwipe(
             return;
         }
         const target = event.target;
-        if (!(target instanceof Element) || !element.contains(target)) {
+        if (!isElement(target) || !element.contains(target)) {
             return;
         }
         if (event.pointerType === "mouse" && event.button !== 0) {

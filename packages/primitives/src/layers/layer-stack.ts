@@ -1,3 +1,5 @@
+import { isNode } from "./dom-node.ts";
+
 /**
  * The tree of open overlays of a document (spec/README.md, "The nested overlay tree"). A layer's
  * parent is decided when it is pushed: the newest open layer that contains one of its owner
@@ -65,7 +67,7 @@ const trees = new WeakMap<Document, Tree>();
 function contains(list: Elements | undefined, target: unknown): boolean {
     return (
         list !== undefined &&
-        target instanceof Node &&
+        isNode(target) &&
         list().some((element) => element?.contains(target) === true)
     );
 }
