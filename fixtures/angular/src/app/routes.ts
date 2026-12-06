@@ -59,6 +59,7 @@ export const ROUTES: readonly string[] = [
     "/combobox/auto-highlight",
     "/combobox/controlled",
     "/combobox/rejected-input",
+    "/combobox/status",
     "/combobox/filtered",
     "/combobox/objects",
     "/combobox/multiple",

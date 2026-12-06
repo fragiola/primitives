@@ -78,6 +78,7 @@ import { ComboboxLifecycle } from "../scenarios/combobox/combobox-lifecycle.ts";
 import { ComboboxMultiple } from "../scenarios/combobox/combobox-multiple.ts";
 import { ComboboxObjects } from "../scenarios/combobox/combobox-objects.ts";
 import { ComboboxRejectedInput } from "../scenarios/combobox/combobox-rejected-input.ts";
+import { ComboboxStatus } from "../scenarios/combobox/combobox-status.ts";
 import { CommandAsync } from "../scenarios/command/command-async.ts";
 import { CommandBasic } from "../scenarios/command/command-basic.ts";
 import { CommandDialog } from "../scenarios/command/command-dialog.ts";
@@ -355,6 +356,7 @@ import { ROUTES } from "./routes.ts";
         ComboboxMultiple,
         ComboboxObjects,
         ComboboxRejectedInput,
+        ComboboxStatus,
         ComboboxLifecycle,
         AutocompleteAsync,
         AutocompleteBasic,
@@ -620,6 +622,7 @@ import { ROUTES } from "./routes.ts";
             @case ("/combobox/auto-highlight") { <main class="p-6" scenario-combobox-auto-highlight></main> }
             @case ("/combobox/controlled") { <main class="p-6" scenario-combobox-controlled></main> }
             @case ("/combobox/rejected-input") { <main class="p-6" scenario-combobox-rejected-input></main> }
+            @case ("/combobox/status") { <main class="p-6" scenario-combobox-status></main> }
             @case ("/combobox/filtered") { <main class="p-6" scenario-combobox-filtered></main> }
             @case ("/combobox/objects") { <main class="p-6" scenario-combobox-objects></main> }
             @case ("/combobox/multiple") { <main class="p-6" scenario-combobox-multiple></main> }

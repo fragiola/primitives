@@ -329,6 +329,21 @@ Checks (spec/README.md, "A controlled value the consumer rejects"): type `b`: th
 options "Banana" and "Blueberry"; type `1`: the input still shows `b` (not `b1`), output
 `input: b`, the options unchanged; type `l`: the input shows `bl`, only "Blueberry".
 
+### `/combobox/status`
+
+The Empty **outside the Popup and its Portal**, as a status beside the input: a `<label>`
+**"Fruit"** for the Input, an InputGroup with the Input alone, then the Empty **"No fruit
+found."**; `items` the fruits (the default filter). The Popup holds the List only. No output.
+Empty is always rendered ("Purpose", the decisions), so here it is rendered while the list is closed
+too, and on a server ([README](README.md#server-rendering)): it must not need the page's
+`document` before it is in one.
+
+Checks:
+
+1. Closed: a `status` with no text, `aria-live="polite"` and `aria-atomic="true"`.
+2. Type `xyz`: the status shows "No fruit found." and the list has no option.
+3. Backspace ×3: the status has no text again, and the list its seven options.
+
 ### `/combobox/filtered`
 
 Two comboboxes, each in an InputGroup with its `<label>`:
