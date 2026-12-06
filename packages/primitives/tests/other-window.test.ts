@@ -1,4 +1,3 @@
-import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trapFocus } from "../src/focus/focus-trap.ts";
 import { inertOutside } from "../src/inert/inert-outside.ts";
@@ -12,15 +11,24 @@ import { startDrag } from "../src/pointer/drag-session.ts";
 // popup window while its own code runs in the host page. The test's globals (`Node`, `Element`,
 // `KeyboardEvent`, `window`) are the host window's; every element here belongs to another one.
 
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+    for (const cleanup of cleanups.splice(0).reverse()) {
+        cleanup();
+    }
+});
+
 function page(): { view: Window; doc: Document; popup: HTMLElement } {
-    const view = new JSDOM(
-        `<body>
-            <main><button id="page">page</button></main>
-            <div id="popup"><button id="first">first</button><button id="last">last</button></div>
-        </body>`,
-        { pretendToBeVisual: true },
-    ).window as unknown as Window;
+    // an iframe's window has constructors of its own
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    cleanups.push(() => frame.remove());
+    const view = frame.contentWindow as Window;
     const doc = view.document;
+    doc.body.innerHTML = `
+        <main><button id="page">page</button></main>
+        <div id="popup"><button id="first">first</button><button id="last">last</button></div>
+    `;
     return { view, doc, popup: byId(doc, "popup") };
 }
 
@@ -40,13 +48,6 @@ function eventOf(view: Window, type: string, init: object = {}): Event {
         init,
     );
 }
-
-const cleanups: (() => void)[] = [];
-afterEach(() => {
-    for (const cleanup of cleanups.splice(0)) {
-        cleanup();
-    }
-});
 
 describe("elements of another window", () => {
     it("are not instances of this window's constructors (what the test stands on)", () => {
