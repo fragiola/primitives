@@ -1,3 +1,5 @@
+import { decimalsOf } from "./decimals-of.ts";
+
 /** The bounds and grid a number field steps within (spec/number-field.md, "API"). */
 export interface NumberStepOptions {
     /** The lowest value; none when not given. */
@@ -6,21 +8,6 @@ export interface NumberStepOptions {
     max?: number | undefined;
     /** Step to the grid of `|amount|` (counted from `min`, else from 0) instead of by `amount`. */
     snapOnStep?: boolean | undefined;
-}
-
-function decimalsOf(value: number): number {
-    if (!Number.isFinite(value)) {
-        return 0;
-    }
-    const text = String(value);
-    const exponent = /e-(\d+)$/.exec(text);
-    if (exponent !== null) {
-        return (
-            Number(exponent[1]) +
-            (text.split(".")[1]?.split("e")[0] ?? "").length
-        );
-    }
-    return (text.split(".")[1] ?? "").length;
 }
 
 /** `value` rounded to `decimals`, without floating-point noise (0.1 + 0.2). */
