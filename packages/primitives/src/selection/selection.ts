@@ -120,10 +120,13 @@ export function applySelection(
             };
         }
         case "all": {
+            // sets, not `includes`: one pass over each list, however many options are selected
             const enabled = model.enabledKeys;
-            const all = enabled.every((key) => state.selected.includes(key));
+            const selected = new Set(state.selected);
+            const all = enabled.every((key) => selected.has(key));
+            const enabledKeys = new Set(enabled);
             const others = state.selected.filter(
-                (key) => !enabled.includes(key),
+                (key) => !enabledKeys.has(key),
             );
             return {
                 selected: all
