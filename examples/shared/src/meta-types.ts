@@ -4,12 +4,14 @@
 // framework). Site-internal: the copyable example files never import it. The fields map onto an
 // entry of the site export's manifest.json (scripts/manifest.ts).
 //
-// The gallery groups examples by category: the family of components they show. The site export
+// The gallery groups examples by category: the family of components they show (`overview`: the
+// examples that compose several families). The site export
 // contract calls a category a `level`: site/examples.json lists CATEGORIES as its `levels` (a site
 // test keeps the two equal), and each manifest entry's `level` is its category's id.
 
 /** The gallery's groups, in the order the sidebar lists them. */
 export const CATEGORIES = [
+    "overview",
     "overlays",
     "navigation",
     "disclosure",
@@ -21,6 +23,7 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_TITLES: Record<Category, string> = {
+    overview: "Overview",
     overlays: "Overlays",
     navigation: "Navigation",
     disclosure: "Disclosure",
@@ -57,6 +60,7 @@ export interface ExampleMeta {
 
 /** The frame height of an example that names none. */
 export const DEFAULT_HEIGHT: Record<Category, number> = {
+    overview: 520,
     overlays: 360,
     navigation: 320,
     disclosure: 320,

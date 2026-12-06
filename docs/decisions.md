@@ -870,6 +870,20 @@ numeric limit. This Epic removes the size budgets of Epic #88. No package's ship
 | Timing in the conformance suite | Tooltip's delay assertions (`conformance/tests/tooltip/behaviour.test.ts`: shown no sooner than the delay, at once in the skip window) stay: they test the specified delays, behaviour, not how fast the code runs | removing them |
 | Benches | The repository has no `pnpm bench`; nothing to change | |
 
+## The showcase example: details decided during Epic #148 (Issues #146–#147)
+
+fragiola.com's "See it live" carousel takes a project's slide from its landing's showcase
+`<Example>`. Primitives featured one dialog; it now features a page of components.
+
+| topic | decision | alternatives discarded |
+| --- | --- | --- |
+| The example | `showcase`: four cards in three columns that compose eighteen components (Calendar; Field, Select, Label, NumberField, Slider, Switch; Tabs, Progress, ToggleGroup, Toggle, Avatar, Menu, Tooltip, Dialog; RadioGroup, Radio, Checkbox), the same in React, Vue and Angular, with one spec | a new kind of preview in www (the carousel already runs whatever the landing features); one card per category (too tall for a landing) |
+| Its category | A new first level, `overview` ("Overview"): an example that composes several families belongs to none of them | `display` (it is no display component) |
+| Its size | `layout: "flow"`, at most 556px tall at a landing's 1152px (Fragiola UI's showcase height), which its spec checks: www's carousel keeps one stage height for every slide, the tallest | `fill` (a fixed frame cuts the single column of a narrow screen) |
+| Its styling | The recipes of each component, as every example; the grid and the cards are the example's own `styles.ts`. The Slider's label and value sit above the track, so they take the card's classes instead of the recipe's inline ones | Fragiola UI (decided: the examples use the recipes); a `showcase` recipe (nothing shared) |
+| The landing | Features `showcase`; `dialog` stays the example of the first-component guide and of Dialog's API page | removing `dialog` |
+| www | No change: its fixtures keep their own `dialog` showcase, and the site rebuilds from this repository's export | |
+
 ## Behaviour differences
 
 The differences between the POC and Base UI, decided with the behaviour rule (D4: APG first,

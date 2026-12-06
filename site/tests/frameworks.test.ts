@@ -187,6 +187,7 @@ describe("the embeds", () => {
             "select",
             "select-virtual",
             "separator",
+            "showcase",
             "slider",
             "steps",
             "switch",
@@ -209,6 +210,7 @@ describe("the embeds", () => {
             // by category (overlays, navigation, disclosure, forms, dates, then display), then by
             // order
             expect(manifest.examples.map((example) => example.id)).toEqual([
+                "showcase",
                 "dialog",
                 "popover",
                 "tooltip",
