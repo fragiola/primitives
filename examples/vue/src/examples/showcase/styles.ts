@@ -1,18 +1,27 @@
+import { accordion } from "examples-shared/recipes/accordion";
 import { avatar } from "examples-shared/recipes/avatar";
 import { calendar } from "examples-shared/recipes/calendar";
 import { checkbox } from "examples-shared/recipes/checkbox";
+import { collapsible } from "examples-shared/recipes/collapsible";
 import { dialog } from "examples-shared/recipes/dialog";
 import { field } from "examples-shared/recipes/field";
 import { label } from "examples-shared/recipes/label";
 import { menu } from "examples-shared/recipes/menu";
+import { meter } from "examples-shared/recipes/meter";
 import { numberField } from "examples-shared/recipes/number-field";
+import { otpField } from "examples-shared/recipes/otp-field";
+import { pagination } from "examples-shared/recipes/pagination";
+import { passwordInput } from "examples-shared/recipes/password-input";
 import { progress } from "examples-shared/recipes/progress";
 import { radio, radioGroup } from "examples-shared/recipes/radio-group";
+import { rating } from "examples-shared/recipes/rating";
+import { segmentedControl } from "examples-shared/recipes/segmented-control";
 import { select } from "examples-shared/recipes/select";
 import { BUTTON } from "examples-shared/recipes/shared";
 import { slider } from "examples-shared/recipes/slider";
 import { switchControl } from "examples-shared/recipes/switch";
 import { tabs } from "examples-shared/recipes/tabs";
+import { tagsInput } from "examples-shared/recipes/tags-input";
 import { toggle } from "examples-shared/recipes/toggle";
 import { toggleGroup } from "examples-shared/recipes/toggle-group";
 import { tooltip } from "examples-shared/recipes/tooltip";
@@ -57,6 +66,35 @@ export const styles = {
     menu,
     tooltip,
     dialog,
+    passwordInput: {
+        ...passwordInput,
+        visibilityTrigger: passwordInput["visibility-trigger"],
+    },
+    otpField,
+    accordion: { ...accordion, root: `${accordion.root} w-full` },
+    pagination,
+    rating,
+    // the field and the segmented control take the card's width instead of the recipes' fixed one
+    tagsInput: {
+        ...tagsInput,
+        root: `${tagsInput.root} w-full`,
+        control: tagsInput.control.replace("w-80", "min-w-0 flex-1"),
+        tagText: tagsInput["tag-text"],
+        tagRemove: tagsInput["tag-remove"],
+        tagInput: tagsInput["tag-input"],
+        clearTrigger: tagsInput["clear-trigger"],
+    },
+    segmentedControl: {
+        ...segmentedControl,
+        root: segmentedControl.root.replace("w-80", "w-full"),
+        itemText: segmentedControl["item-text"],
+    },
+    meter,
+    collapsible: {
+        ...collapsible,
+        root: `${collapsible.root} w-full`,
+        trigger: `${collapsible.trigger} w-full justify-between`,
+    },
     grid: "grid w-full grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] gap-4 font-primitives text-(length:--pr-size) text-palette-contrast",
     column: "flex min-w-0 flex-col gap-4",
     card: "flex min-w-0 grow flex-col items-start gap-3 rounded-popup border border-palette-line p-4",
@@ -73,4 +111,8 @@ export const styles = {
     dialogField: "flex flex-col gap-1 font-medium",
     input: "h-(--pr-control-height) px-2 rounded-control border border-palette-line bg-palette-base text-palette-contrast font-normal outline-hidden focus-visible:outline-solid focus-visible:outline-(length:--pr-focus-width) focus-visible:outline-palette-ring",
     dialogActions: "flex justify-end gap-2",
+    email: "h-(--pr-control-height) w-56 rounded-control border border-palette-line bg-palette-base px-3 text-palette-contrast outline-hidden focus-visible:outline-solid focus-visible:outline-(length:--pr-focus-width) focus-visible:outline-offset-2 focus-visible:outline-palette-ring",
+    submit: "inline-flex h-(--pr-control-height) items-center rounded-control bg-palette-contrast px-4 font-medium text-palette-base outline-hidden focus-visible:outline-solid focus-visible:outline-(length:--pr-focus-width) focus-visible:outline-offset-2 focus-visible:outline-palette-ring",
+    text: "text-palette-accent/85",
+    signIn: "flex flex-col items-start gap-3",
 };

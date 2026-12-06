@@ -9,9 +9,12 @@ import {
     requireExamples,
 } from "../helpers.ts";
 
-// showcase: four cards that compose the primitives (a calendar; a form of a text field, a
-// select, a number field, a slider and a switch; tabs over a progress bar, a toggle group and
-// avatars, with a menu, a tooltip and a modal dialog; a radio group and a checkbox). Each component's behaviour has its own
+// showcase: seven cards that compose the primitives. First row: a calendar; a form of a text
+// field, a select, a number field, a slider and a switch; tabs over a progress bar, a toggle group
+// and avatars, with a menu, a tooltip and a modal dialog; a radio group and a checkbox. Second
+// row: a password input and a one-time code; an accordion and its pager; a rating, a tags input,
+// a segmented control, a meter and a collapsible. It is taller than fragiola.com's live preview
+// on purpose: the preview's stage scrolls it (Epic #151). Each component's behaviour has its own
 // spec: this one checks that they work side by side on one page. Today is fixed at Friday
 // 2026-11-20, as in the conformance suite.
 
@@ -27,7 +30,7 @@ test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(TODAY);
 });
 
-test("shows the four cards, each with its primitives", async ({ page }) => {
+test("shows the seven cards, each with its primitives", async ({ page }) => {
     const errors = collectErrors(page);
     const frame = await openHosted(page, { id: "showcase" });
     for (const name of [
@@ -35,6 +38,9 @@ test("shows the four cards, each with its primitives", async ({ page }) => {
         "New workspace",
         "Team",
         "Notifications",
+        "Sign in",
+        "Questions",
+        "Feedback",
     ]) {
         await expect(frame.getByRole("region", { name })).toBeVisible();
     }
@@ -53,6 +59,15 @@ test("shows the four cards, each with its primitives", async ({ page }) => {
         "dialog-trigger",
         "radio-root",
         "checkbox-root",
+        "password-input-input",
+        "otp-field-input",
+        "accordion-trigger",
+        "pagination-item",
+        "rating-item",
+        "tags-input-input",
+        "segmented-control-item",
+        "meter-root",
+        "collapsible-trigger",
     ]) {
         await expect(frame.locator(part(name)).first()).toBeVisible();
     }
@@ -166,6 +181,87 @@ test("the radio group chooses one answer with the arrows; the checkbox toggles",
     await expect(summary).toHaveAttribute("aria-checked", "false");
 });
 
+test("the sign-in card shows the password and reports a complete code", async ({
+    page,
+}) => {
+    const frame = await openHosted(page, { id: "showcase" });
+    const password = frame.getByLabel("Password", { exact: true });
+    await password.fill("s3cret");
+    await expect(password).toHaveAttribute("type", "password");
+    await frame.getByRole("button", { name: "Show password" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+
+    // typing a digit moves to the next slot; the sixth completes the code
+    await frame.getByRole("textbox", { name: "Digit 1 of 6" }).focus();
+    await page.keyboard.type("12345");
+    await expect(
+        frame.getByRole("textbox", { name: "Digit 6 of 6" }),
+    ).toBeFocused();
+    await page.keyboard.type("6");
+    await expect(frame.getByText("Code 123456 entered.")).toBeVisible();
+});
+
+test("the accordion opens one answer at a time, and the pager changes its questions", async ({
+    page,
+}) => {
+    const frame = await openHosted(page, { id: "showcase" });
+    const first = frame.getByRole("button", { name: "Does it ship any CSS?" });
+    const second = frame.getByRole("button", {
+        name: "Which frameworks does it support?",
+    });
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(
+        frame.getByText("React, Vue and Angular, each written natively"),
+    ).toBeVisible();
+
+    const pages = frame.getByRole("navigation", { name: "Questions pages" });
+    await pages.getByRole("button", { name: "Next page" }).click();
+    await expect(
+        frame.getByRole("button", { name: "Can I use only one component?" }),
+    ).toBeVisible();
+    await expect(first).toHaveCount(0);
+    await expect(pages.locator("[aria-current=page]")).toHaveText("2");
+});
+
+test("the feedback card rates, adds a label, sets a priority and folds its details", async ({
+    page,
+}) => {
+    const frame = await openHosted(page, { id: "showcase" });
+    const stars = frame.getByRole("radiogroup", { name: "Your rating" });
+    await expect(stars.getByRole("radio", { name: "4 stars" })).toBeChecked();
+    await stars.getByRole("radio", { name: "2 stars" }).click();
+    await expect(stars.getByRole("radio", { name: "2 stars" })).toBeChecked();
+
+    const labels = frame.getByLabel("Labels", { exact: true });
+    await labels.fill("bug");
+    await page.keyboard.press("Enter");
+    await expect(frame.locator(part("tags-input-tag"))).toHaveCount(3);
+    await frame.getByRole("button", { name: "Remove design" }).click();
+    await expect(frame.locator(part("tags-input-tag"))).toHaveCount(2);
+
+    const priority = frame.getByRole("radiogroup", { name: "Priority" });
+    await expect(priority.getByRole("radio", { name: "Medium" })).toBeChecked();
+    await priority.getByRole("radio", { name: "Medium" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(priority.getByRole("radio", { name: "High" })).toBeChecked();
+
+    await expect(frame.getByRole("meter", { name: "Quota" })).toHaveAttribute(
+        "aria-valuenow",
+        "384",
+    );
+
+    const details = frame.getByRole("button", { name: "Details" });
+    await expect(details).toHaveAttribute("aria-expanded", "true");
+    await details.click();
+    await expect(details).toHaveAttribute("aria-expanded", "false");
+    await expect(
+        frame.getByText("The quota resets on the first day of each month."),
+    ).toBeHidden();
+});
+
 test("the menu opens on its first item and closes on Escape; the tooltip describes its button", async ({
     page,
 }) => {
@@ -209,7 +305,7 @@ test("the dialog is modal and promoted over the page while it is open", async ({
     const dialog = frame.getByRole("dialog", { name: "Invite a teammate" });
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("aria-modal", "true");
-    await expect(frame.getByLabel("Email", { exact: true })).toBeFocused();
+    await expect(dialog.getByLabel("Email", { exact: true })).toBeFocused();
     await expect.poll(() => promoted(page)).toBe(true);
     // the frame covers the viewport, and the example stays where it was
     const box = await page.getByTestId("frame").boundingBox();
@@ -225,27 +321,29 @@ test("the dialog is modal and promoted over the page while it is open", async ({
     expect(errors).toEqual([]);
 });
 
-test("fits a landing's showcase, and one column on a narrow screen", async ({
+test("outgrows the live preview's stage, and is one column on a narrow screen", async ({
     page,
 }) => {
     requireExamples("showcase");
-    // a landing's width: three columns side by side, under Fragiola UI's showcase height
+    // a landing's width: two rows of three columns, taller than fragiola.com's stage (about
+    // 720px, the tallest slide), which scrolls it
     await page.setViewportSize({ width: 1152, height: 800 });
     await page.goto(`${EMBED_BASE}?id=showcase`);
     const root = page.getByTestId("example-root");
     await expect(root).toBeVisible();
-    const cards = page.getByRole("region");
-    await expect(cards).toHaveCount(4);
+    // the cards: an open accordion panel is a region too
+    const cards = page.locator("section");
+    await expect(cards).toHaveCount(7);
     const wide = await Promise.all(
         [0, 1, 2].map((index) => cards.nth(index).boundingBox()),
     );
     expect(new Set(wide.map((box) => box?.y)).size).toBe(1);
-    expect((await root.boundingBox())?.height).toBeLessThanOrEqual(556);
+    expect((await root.boundingBox())?.height).toBeGreaterThanOrEqual(840);
 
     // a phone: one column, nothing wider than the screen
     await page.setViewportSize({ width: 360, height: 800 });
     const narrow = await Promise.all(
-        [0, 1, 2, 3].map((index) => cards.nth(index).boundingBox()),
+        [0, 1, 2, 3, 4, 5, 6].map((index) => cards.nth(index).boundingBox()),
     );
     expect(new Set(narrow.map((box) => box?.x)).size).toBe(1);
     expect(

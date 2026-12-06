@@ -879,10 +879,23 @@ fragiola.com's "See it live" carousel takes a project's slide from its landing's
 | --- | --- | --- |
 | The example | `showcase`: four cards in three columns that compose eighteen components (Calendar; Field, Select, Label, NumberField, Slider, Switch; Tabs, Progress, ToggleGroup, Toggle, Avatar, Menu, Tooltip, Dialog; RadioGroup, Radio, Checkbox), the same in React, Vue and Angular, with one spec | a new kind of preview in www (the carousel already runs whatever the landing features); one card per category (too tall for a landing) |
 | Its category | A new first level, `overview` ("Overview"): an example that composes several families belongs to none of them | `display` (it is no display component) |
-| Its size | `layout: "flow"`, at most 556px tall at a landing's 1152px (Fragiola UI's showcase height), which its spec checks: www's carousel keeps one stage height for every slide, the tallest | `fill` (a fixed frame cuts the single column of a narrow screen) |
+| Its size | **Superseded by Epic #151 (below).** `layout: "flow"`, at most 556px tall at a landing's 1152px (Fragiola UI's showcase height), which its spec checked: www's carousel keeps one stage height for every slide, the tallest | `fill` (a fixed frame cuts the single column of a narrow screen) |
 | Its styling | The recipes of each component, as every example; the grid and the cards are the example's own `styles.ts`. The Slider's label and value sit above the track, so they take the card's classes instead of the recipe's inline ones | Fragiola UI (decided: the examples use the recipes); a `showcase` recipe (nothing shared) |
 | The landing | Features `showcase`; `dialog` stays the example of the first-component guide and of Dialog's API page | removing `dialog` |
 | www | No change: its fixtures keep their own `dialog` showcase, and the site rebuilds from this repository's export | |
+
+## The showcase fills the live preview: details decided during Epic #151 (Issue #150)
+
+At 500px the showcase filled only the top of fragiola.com's live preview: the carousel's stage is
+as tall as the tallest slide asks for (about 720px), and the rest was an empty band.
+
+| topic | decision | alternatives discarded |
+| --- | --- | --- |
+| Its size | The showcase is **taller than the stage on purpose**: a second row of three cards, at least 840px at 1152px in every theme (its spec checks it). The stage is `overflow-y-auto` and a `flow` example grows to its content, so the preview is full and scrolls | stretching the four cards to the stage's height (empty cards); a change in www (its stage already scrolls) |
+| The metadata's `height` | Stays 520, the frame's floor: www's stage is the tallest **manifest** height, so a larger number would grow the stage of every project's slide and leave their previews short | the measured height (it would move the problem to the other slides) |
+| The second row | Sign in (PasswordInput, OTPField), Questions (an Accordion and the Pagination that pages it), Feedback (Rating, TagsInput, SegmentedControl, Meter, Collapsible): nine components the first row does not show, 27 in all | more rows (the first screen of the preview is what a visitor sees) |
+| Fixed widths | The TagsInput's control and the SegmentedControl take the card's width (`styles.ts` replaces the recipes' `w-80`): at 360px a card is narrower than 320px | changing the recipes (their own examples keep the fixed width) |
+| The landing | Shows the whole example, taller than before (a `flow` frame grows with its content) | |
 
 ## Behaviour differences
 
