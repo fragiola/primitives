@@ -44,8 +44,14 @@ test("menu / submenu: the submenu trigger and the nested levels", async ({
     await page.keyboard.press("ArrowDown");
     const submenuTrigger = part(page, "menu", "submenu-trigger");
     await expect(submenuTrigger).toHaveAttribute("data-highlighted", "");
+    // the consumer's id (bound in Angular's fixture) is kept
+    await expect(submenuTrigger).toHaveAttribute("id", "share-trigger");
     await page.keyboard.press("ArrowRight");
     await expect(submenuTrigger).toHaveAttribute("data-popup-open", "");
+    // the submenu is labelled by its trigger's rendered id
+    await expect(
+        page.locator('[data-primitives-part="menu-popup"][data-nested]'),
+    ).toHaveAttribute("aria-labelledby", "share-trigger");
     await expect(
         page.locator('[data-primitives-part="menu-popup"][data-nested]'),
     ).toHaveCount(1);

@@ -57,7 +57,7 @@ export function FieldMoreControls() {
                         required
                         locale="en-US"
                     >
-                        <DatePicker.Trigger>
+                        <DatePicker.Trigger id="arrival-trigger">
                             {iso(arrival) ?? "none"}
                         </DatePicker.Trigger>
                         <DatePicker.Portal>
@@ -81,7 +81,7 @@ export function FieldMoreControls() {
                         required
                         locale="en-US"
                     >
-                        <DatePicker.Trigger>
+                        <DatePicker.Trigger id="stay-trigger">
                             {isoRange(stay) ?? "none"}
                         </DatePicker.Trigger>
                         <DatePicker.Portal>

@@ -1,6 +1,6 @@
 // The entry of @fragiola/primitives-angular/internal: what the components' entries share (state
 // attributes, a color picker's binding, controllable inputs, the overlay root, presence, the portal, host registration,
-// ids and label ids, change details, the handles and triggers of detached triggers, the hidden form inputs, structural views, own attributes, the
+// ids and label ids, a part's rendered id, change details, the handles and triggers of detached triggers, the hidden form inputs, structural views, own attributes, the
 // provided direction, a disclosure panel's transitions, a button's behaviour, a disabled link's press, the roving-focus scope and a
 // ToggleGroup's context, the virtual lists' rows, a drop target for files and a polite live region).
 // ng-packagr builds each entry point from its own folder, and an entry imports another only
@@ -30,6 +30,7 @@ export * from "./utils/portal.ts";
 export * from "./utils/positioner.ts";
 export * from "./utils/presence.ts";
 export * from "./utils/provided-direction.ts";
+export * from "./utils/rendered-id.ts";
 export * from "./utils/roving-composite.ts";
 export * from "./utils/roving-item.ts";
 export * from "./utils/roving-scope.ts";

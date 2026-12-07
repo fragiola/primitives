@@ -8,7 +8,6 @@ import {
     inject,
     type OutputEmitterRef,
     type Signal,
-    signal,
     untracked,
     type WritableSignal,
 } from "@angular/core";
@@ -155,7 +154,8 @@ export function createDatePicker(
     };
 
     const field = fieldControl({
-        id: signal(overlay.triggerId),
+        // the Trigger's rendered id: the consumer's, else the generated one
+        id: overlay.singleTriggerId,
         labelable: true,
         focusOnLabel: true,
         value: state.value,

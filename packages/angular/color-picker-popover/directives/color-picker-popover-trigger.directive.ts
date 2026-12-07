@@ -2,6 +2,7 @@ import { computed, Directive, inject } from "@angular/core";
 import {
     dataValues,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     ColorPickerPopoverRoot,
@@ -10,7 +11,8 @@ import {
 
 /**
  * Opens the picker's popup; its content is the app's (a `[colorSwatch]` of the picker's color):
- * `<button colorPickerPopoverTrigger>`. Disabled while the picker is.
+ * `<button colorPickerPopoverTrigger>`. Disabled while the picker is. Its id is the consumer's
+ * (static or bound), else a generated one.
  */
 @Directive({
     selector: "[colorPickerPopoverTrigger]",
@@ -19,7 +21,6 @@ import {
         type: "button",
         "aria-haspopup": "dialog",
         "data-primitives-part": "color-picker-popover-trigger",
-        "[attr.id]": "root.overlay.triggerId",
         "[attr.disabled]": "data().disabled",
         "[attr.aria-expanded]": "String(state().open)",
         "[attr.aria-controls]": "state().open ? root.overlay.popupId : null",
@@ -35,7 +36,12 @@ export class ColorPickerPopoverTrigger {
     protected readonly String = String;
 
     constructor() {
-        registerHost(this.root.overlay.singleTrigger);
+        const { overlay } = this.root;
+        writeRenderedId(
+            registerHost(overlay.singleTrigger),
+            overlay.triggerId,
+            overlay.singleTriggerId,
+        );
     }
 
     protected onClick(event: MouseEvent): void {

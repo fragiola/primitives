@@ -16,7 +16,7 @@ import { MENU_PARTS } from "./menu-parts.ts";
                     <div menuPopup [class]="styles.popup">
                         <div menuItem [class]="styles.item" (click)="output.select('New file')">New file</div>
                         <ng-container menuSubmenuRoot>
-                            <div menuSubmenuTrigger [class]="styles['submenu-trigger']">Share</div>
+                            <div menuSubmenuTrigger [attr.id]="'share-trigger'" [class]="styles['submenu-trigger']">Share</div>
                             <ng-container *menuPortal>
                                 <div menuPositioner [class]="styles.positioner">
                                     <div menuPopup [class]="styles.popup">

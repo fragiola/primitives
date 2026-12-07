@@ -1,4 +1,4 @@
-import { afterNextRender, computed, Directive, inject } from "@angular/core";
+import { computed, Directive, inject } from "@angular/core";
 import {
     cascadeKeyAction,
     hasCascadeChildren,
@@ -11,6 +11,7 @@ import {
     injectFlush,
     injectProvidedDirection,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     CascadeSelectRoot,
@@ -100,12 +101,11 @@ export class CascadeSelectTrigger {
             "aria-invalid": field.ariaInvalid,
         });
         // the consumer's own id wins (the label's `for` points at it)
-        afterNextRender(() => {
-            if (host.id === "") {
-                host.id = this.root.overlay.triggerId;
-            }
-            this.root.triggerElementId.set(host.id);
-        });
+        writeRenderedId(
+            host,
+            this.root.overlay.triggerId,
+            this.root.triggerElementId,
+        );
     }
 
     protected onClick(event: MouseEvent): void {

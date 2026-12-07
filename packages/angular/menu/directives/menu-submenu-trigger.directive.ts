@@ -13,6 +13,7 @@ import {
     dataValues,
     injectProvidedDirection,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import { menuItemBehaviour } from "./menu-item-behaviour.ts";
 import { MenuRootBase } from "./menu-root-base.ts";
@@ -25,7 +26,8 @@ export interface MenuSubmenuTriggerState {
 
 /**
  * An item of the parent menu that opens its submenu (spec/menu.md), inside the
- * `[menuSubmenuRoot]`: `<div menuSubmenuTrigger>`.
+ * `[menuSubmenuRoot]`: `<div menuSubmenuTrigger>`. Its id is the consumer's (static or bound), else
+ * a generated one: the submenu's `aria-labelledby` points at it.
  */
 @Directive({
     selector: "[menuSubmenuTrigger]",
@@ -35,7 +37,6 @@ export interface MenuSubmenuTriggerState {
         tabindex: "-1",
         "aria-haspopup": "menu",
         "[attr.data-primitives-part]": "parent.part('submenu-trigger')",
-        "[attr.id]": "submenu.overlay.triggerId",
         "[attr.aria-expanded]": "String(state().open)",
         "[attr.aria-controls]": "state().open ? submenu.overlay.popupId : null",
         "[attr.aria-disabled]": "state().disabled ? 'true' : null",
@@ -77,6 +78,8 @@ export class MenuSubmenuTrigger {
     private timer: ReturnType<typeof setTimeout> | undefined;
 
     constructor() {
+        const { overlay } = this.submenu;
+        writeRenderedId(this.host, overlay.triggerId, overlay.singleTriggerId);
         inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     }
 

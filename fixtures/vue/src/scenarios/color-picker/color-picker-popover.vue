@@ -32,7 +32,7 @@ const onOpenChange = (next: boolean, details: OpenChangeDetails) => {
     <form class="flex flex-col items-start gap-2" @submit="onSubmit">
         <ColorPicker.Root default-value="#336699" name="accent" @value-change="onValueChange">
             <ColorPickerPopover.Root @open-change="onOpenChange">
-                <ColorPickerPopover.Trigger aria-label="Accent color">
+                <ColorPickerPopover.Trigger id="accent-trigger" aria-label="Accent color">
                     <ColorSwatch />
                 </ColorPickerPopover.Trigger>
                 <ColorPickerPopover.Portal>

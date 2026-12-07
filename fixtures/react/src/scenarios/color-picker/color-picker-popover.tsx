@@ -40,7 +40,10 @@ export function ColorPickerPopoverScenario() {
                             setReason(details.reason);
                         }}
                     >
-                        <ColorPickerPopover.Trigger aria-label="Accent color">
+                        <ColorPickerPopover.Trigger
+                            id="accent-trigger"
+                            aria-label="Accent color"
+                        >
                             <ColorSwatch />
                         </ColorPickerPopover.Trigger>
                         <ColorPickerPopover.Portal>

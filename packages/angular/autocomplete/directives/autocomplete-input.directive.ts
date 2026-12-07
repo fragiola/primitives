@@ -13,6 +13,7 @@ import {
     dataValues,
     injectFlush,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     type AutocompletePending,
@@ -91,11 +92,12 @@ export class AutocompleteInput {
         });
         let stop: (() => void) | null = null;
         // the consumer's own id wins (the label's `for` points at it)
+        writeRenderedId(
+            host,
+            this.root.overlay.triggerId,
+            this.root.inputElementId,
+        );
         afterNextRender(() => {
-            if (host.id === "") {
-                host.id = this.root.overlay.triggerId;
-            }
-            this.root.inputElementId.set(host.id);
             stop = bridgeForm(host, { reset: () => this.root.reset() });
         });
         inject(DestroyRef).onDestroy(() => stop?.());

@@ -384,7 +384,9 @@ export class DatePickerInputState implements RangeGroups {
             ...field,
             labelledBy: computed(() => {
                 const label = field.labelledBy();
-                return label === null ? null : `${label} ${overlay.triggerId}`;
+                // the Trigger's rendered id: the consumer's, else the generated one
+                const trigger = overlay.singleTriggerId() ?? overlay.triggerId;
+                return label === null ? null : `${label} ${trigger}`;
             }),
         };
         this.picker = {
