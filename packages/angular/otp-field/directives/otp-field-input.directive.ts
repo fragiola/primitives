@@ -7,7 +7,10 @@ import {
     signal,
     untracked,
 } from "@angular/core";
-import { injectHost } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { writeSlotLabelledBy } from "../utils/write-slot-labelled-by.ts";
 import {
     OTPFieldRoot,
@@ -38,7 +41,6 @@ export interface OTPFieldInputState extends OTPFieldState {
         spellcheck: "false",
         "data-primitives-part": "otp-field-input",
         "[attr.id]": "slotId()",
-        "[attr.type]": "root.mask() ? 'password' : 'text'",
         "[attr.inputmode]": "root.slotInputMode()",
         "[attr.autocomplete]":
             "state().index === 0 ? root.autoComplete() : 'off'",
@@ -105,6 +107,9 @@ export class OTPFieldInput {
 
     constructor() {
         const host = this.host;
+        writeHostAttributes(host, {
+            type: () => (this.root.mask() ? "password" : "text"),
+        });
         writeSlotLabelledBy(this.root.field, host);
         // registered once rendered, in the browser only
         afterNextRender(() => this.rendered.set(true));

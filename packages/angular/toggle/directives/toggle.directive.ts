@@ -17,6 +17,7 @@ import {
     ownAttribute,
     TOGGLE_GROUP,
     type ValueChangeEvent,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 
 export interface ToggleState {
@@ -36,8 +37,6 @@ export interface ToggleState {
     exportAs: "toggle",
     host: {
         "data-primitives-part": "toggle-root",
-        "[attr.type]": "attributes().type",
-        "[attr.role]": "attributes().role",
         "[attr.disabled]": "attributes().disabled",
         "[attr.aria-disabled]": "attributes()['aria-disabled']",
         "[attr.tabindex]": "attributes().tabindex",
@@ -108,6 +107,10 @@ export class Toggle {
     protected readonly data = computed(() => dataValues(this.state()));
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            type: () => this.attributes().type,
+            role: () => this.attributes().role,
+        });
         buttonBehaviour(injectHost(), {
             disabled: this.isDisabled,
             nativeButton: this.nativeButton,

@@ -12,6 +12,7 @@ import {
     injectHost,
     injectId,
     ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import type { RangeEnd } from "../utils/field-range.ts";
 import { DATE_RANGE_FIELD, RangeEndParts } from "../utils/range-end-parts.ts";
@@ -37,8 +38,6 @@ import { DATE_RANGE_FIELD, RangeEndParts } from "../utils/range-end-parts.ts";
     host: {
         role: "group",
         "[attr.id]": "id",
-        "[attr.aria-labelledby]": "inputLabelledBy()",
-        "[attr.aria-describedby]": "describedBy()",
         "[attr.data-range]": "range()",
         "[attr.data-primitives-part]": "parts.part('input')",
         "[attr.data-disabled]": "parts.data().disabled",
@@ -58,8 +57,6 @@ export class DateRangeFieldInput {
     private readonly groups = inject(DATE_RANGE_FIELD);
     protected readonly id =
         ownAttribute("id") ?? injectId("primitives-range-input");
-    private readonly ownLabelledBy = ownAttribute("aria-labelledby");
-    private readonly ownDescribedBy = ownAttribute("aria-describedby");
     private readonly host = injectHost();
     private readonly ownLabel = ownAttribute("aria-label");
     /** Whether the consumer names it (`aria-label`, static or bound). */
@@ -85,21 +82,21 @@ export class DateRangeFieldInput {
     );
     /** The field's state. */
     readonly state = computed(() => this.groups.group(this.range()).state());
-    protected readonly inputLabelledBy = computed(
-        () =>
-            this.ownLabelledBy ??
-            (this.groups.group(this.range()).field.labelledBy() === null
-                ? null
-                : this.labelledBy()),
+    protected readonly inputLabelledBy = computed(() =>
+        this.groups.group(this.range()).field.labelledBy() === null
+            ? null
+            : this.labelledBy(),
     );
-    protected readonly describedBy = computed(
-        () =>
-            this.ownDescribedBy ??
-            this.groups.group(this.range()).field.describedBy(),
+    protected readonly describedBy = computed(() =>
+        this.groups.group(this.range()).field.describedBy(),
     );
 
     constructor() {
         const host = this.host;
+        writeHostAttributes(host, {
+            "aria-labelledby": () => this.inputLabelledBy(),
+            "aria-describedby": () => this.describedBy(),
+        });
         // the end's group gets this element once `range` is known
         effect((onCleanup) => {
             const group = this.groups.group(this.range());

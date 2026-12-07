@@ -22,6 +22,7 @@ import {
     dataValues,
     injectEnclosing,
     injectHost,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { ToastProvider } from "./toast-provider.directive.ts";
 import { ToastViewport } from "./toast-viewport.directive.ts";
@@ -51,12 +52,9 @@ const AT_REST: Swipe = { swiping: false, direction: undefined, x: 0, y: 0 };
     selector: "[toastRoot]",
     exportAs: "toastRoot",
     host: {
-        "[attr.role]": "toast().priority === 'high' ? 'alertdialog' : 'dialog'",
         "aria-modal": "false",
         tabindex: "0",
         "data-primitives-part": "toast-root",
-        "[attr.aria-labelledby]": "titleId() ?? null",
-        "[attr.aria-describedby]": "descriptionId() ?? null",
         "[attr.inert]": "toast().limited ? '' : null",
         "[attr.data-type]": "data().type",
         "[attr.data-expanded]": "data().expanded",
@@ -121,6 +119,12 @@ export class ToastRoot<Data = unknown> {
     });
 
     constructor() {
+        writeHostAttributes(this.host, {
+            role: () =>
+                this.toast().priority === "high" ? "alertdialog" : "dialog",
+            "aria-labelledby": () => this.titleId() ?? null,
+            "aria-describedby": () => this.descriptionId() ?? null,
+        });
         // its natural height, on mount and on every update (spec/toast.md, "Stacking")
         afterRenderEffect(() => {
             const toast = this.toast();

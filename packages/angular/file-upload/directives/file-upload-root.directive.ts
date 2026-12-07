@@ -29,6 +29,7 @@ import {
     injectHost,
     injectId,
     type ValueChangeEvent,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 
 /** The state every part renders with (spec/file-upload.md, "API"). */
@@ -71,8 +72,6 @@ const ITEM_GROUP = '[data-primitives-part="file-upload-item-group"]';
     host: {
         role: "group",
         "data-primitives-part": "file-upload-root",
-        "[attr.aria-labelledby]": "labelledBy()",
-        "[attr.aria-describedby]": "field.describedBy()",
         "[attr.aria-invalid]": "field.ariaInvalid()",
         "[attr.data-invalid]": "data().invalid",
         "[attr.data-valid]": "data().valid",
@@ -190,6 +189,10 @@ export class FileUploadRoot {
     );
 
     constructor() {
+        writeHostAttributes(this.host, {
+            "aria-labelledby": () => this.labelledBy(),
+            "aria-describedby": () => this.field.describedBy(),
+        });
         afterRenderEffect({
             write: () => {
                 const element = this.input();

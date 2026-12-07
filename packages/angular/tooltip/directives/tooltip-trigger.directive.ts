@@ -2,6 +2,7 @@ import { computed, Directive, inject, input } from "@angular/core";
 import {
     dataValues,
     overlayTrigger,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import type { TooltipHandle } from "../utils/tooltip-handle.ts";
 import { TooltipRoot } from "./tooltip-root.directive.ts";
@@ -29,7 +30,6 @@ export interface TooltipTriggerState {
         type: "button",
         "data-primitives-part": "tooltip-trigger",
         "[attr.id]": "trigger.id()",
-        "[attr.aria-describedby]": "describedBy()",
         "[attr.data-popup-open]": "data().open",
         "(pointerenter)": "onPointerEnter($event)",
         "(pointerleave)": "onPointerLeave($event)",
@@ -57,18 +57,20 @@ export class TooltipTrigger<Payload = unknown> {
     }));
     protected readonly data = computed(() => dataValues(this.state()));
     private readonly host = this.trigger.host;
-    /** The consumer's own description, kept before the tooltip's. */
-    private readonly ownDescription =
-        this.host.getAttribute("aria-describedby");
-    protected readonly describedBy = computed(
-        () =>
-            [
-                this.ownDescription,
-                this.state().open ? this.trigger.root()?.overlay.popupId : null,
-            ]
-                .filter(Boolean)
-                .join(" ") || null,
-    );
+
+    constructor() {
+        // the consumer's own description (static or bound), then the open tooltip's, as React's
+        writeHostAttributes(
+            this.host,
+            {
+                "aria-describedby": () =>
+                    this.state().open
+                        ? (this.trigger.root()?.overlay.popupId ?? null)
+                        : null,
+            },
+            { join: ["aria-describedby"] },
+        );
+    }
 
     protected onPointerEnter(event: PointerEvent): void {
         // a tap never opens a tooltip

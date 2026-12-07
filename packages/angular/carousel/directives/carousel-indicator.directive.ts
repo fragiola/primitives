@@ -5,6 +5,10 @@ import {
     input,
     numberAttribute,
 } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { CarouselRoot } from "./carousel-root.directive.ts";
 
 /** What an Indicator renders with. */
@@ -27,7 +31,6 @@ export interface CarouselIndicatorState {
         type: "button",
         "data-primitives-part": "carousel-indicator",
         "[attr.id]": "root.indicatorId(index())",
-        "[attr.role]": "tabbed() ? 'tab' : null",
         "[attr.aria-selected]":
             "tabbed() ? (state().current ? 'true' : 'false') : null",
         "[attr.aria-controls]": "tabbed() ? root.slideId(index()) : null",
@@ -48,6 +51,12 @@ export class CarouselIndicator {
         index: this.index(),
         current: this.index() === this.root.currentPage(),
     }));
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () => (this.tabbed() ? "tab" : null),
+        });
+    }
 
     protected press(event: Event): void {
         if (this.state().current) {

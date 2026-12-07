@@ -1,4 +1,8 @@
 import { Directive, inject, signal } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { MenuRootBase } from "./menu-root-base.ts";
 
 /** Groups items under its GroupLabel: `<div menuGroup>`. */
@@ -8,11 +12,16 @@ import { MenuRootBase } from "./menu-root-base.ts";
     host: {
         role: "group",
         "[attr.data-primitives-part]": "part",
-        "[attr.aria-labelledby]": "labelId() ?? null",
     },
 })
 export class MenuGroup {
     readonly labelId = signal<string | undefined>(undefined);
     protected readonly part =
         inject(MenuRootBase, { optional: true })?.part("group") ?? "menu-group";
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelId() ?? null,
+        });
+    }
 }

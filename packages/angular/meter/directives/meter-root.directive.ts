@@ -6,7 +6,10 @@ import {
     signal,
 } from "@angular/core";
 import { progressValue } from "@fragiola/primitives/range";
-import { ownAttribute } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 export interface MeterState {
     /** The value, clamped to `[min, max]`. */
@@ -30,7 +33,6 @@ export interface MeterState {
         "[attr.aria-valuemax]": "state().max",
         "[attr.aria-valuenow]": "state().value",
         "[attr.aria-valuetext]": "valueText()",
-        "[attr.aria-labelledby]": "labelledBy()",
     },
 })
 export class MeterRoot {
@@ -49,7 +51,6 @@ export class MeterRoot {
 
     /** The Label's id, while a Label is rendered. */
     readonly labelId = signal<string | undefined>(undefined);
-    private readonly ownLabelledBy = ownAttribute("aria-labelledby");
     // a meter's value is never indeterminate: the progress math with a number always
     private readonly computed = computed(() =>
         progressValue(this.value(), {
@@ -75,7 +76,11 @@ export class MeterRoot {
             ? formatted
             : custom(formatted, this.state().value);
     });
-    protected readonly labelledBy = computed(
-        () => this.ownLabelledBy ?? this.labelId() ?? null,
-    );
+    protected readonly labelledBy = computed(() => this.labelId() ?? null);
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelledBy(),
+        });
+    }
 }

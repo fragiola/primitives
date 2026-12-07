@@ -14,7 +14,7 @@ import {
 import {
     dataValues,
     injectHost,
-    ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { CALENDAR, type CalendarCellState } from "../utils/calendar-state.ts";
 import { CalendarGrid } from "./calendar-grid.directive.ts";
@@ -30,7 +30,6 @@ import { CalendarGrid } from "./calendar-grid.directive.ts";
     host: {
         role: "gridcell",
         "[attr.data-primitives-part]": "calendar.part('cell')",
-        "[attr.aria-label]": "label()",
         "[attr.tabindex]":
             "state().outsideMonth ? null : state().focused && !state().disabled ? 0 : -1",
         "[attr.aria-selected]": "state().selected ? 'true' : null",
@@ -63,13 +62,10 @@ export class CalendarCell {
     readonly dayNumber = computed(() =>
         formatDayNumber(this.calendar.locale(), this.date()),
     );
-    // a static `aria-label` of the consumer's replaces the `Intl` name (the host binding would
-    // otherwise remove it)
-    private readonly ownLabel = ownAttribute("aria-label");
-    protected readonly label = computed(
-        () =>
-            this.ownLabel ??
-            this.calendar.math().fullDate(this.calendar.locale(), this.date()),
+    // the consumer's own `aria-label`, static or bound, replaces the `Intl` name
+    // (`writeHostAttributes`)
+    protected readonly label = computed(() =>
+        this.calendar.math().fullDate(this.calendar.locale(), this.date()),
     );
     protected readonly data = computed(() => {
         const state = this.state();
@@ -88,6 +84,9 @@ export class CalendarCell {
 
     constructor() {
         const host = injectHost();
+        writeHostAttributes(host, {
+            "aria-label": () => this.label(),
+        });
         const cells = this.calendar.cells;
         let key: string | null = null;
         const release = () => {

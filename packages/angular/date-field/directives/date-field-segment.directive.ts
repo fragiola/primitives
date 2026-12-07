@@ -3,7 +3,7 @@ import type { DateSegment } from "@fragiola/primitives/segments";
 import {
     injectHost,
     injectId,
-    ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import {
     DATE_FIELD,
@@ -15,17 +15,14 @@ import {
  * or steps (the APG), or a literal hidden from assistive technology:
  * `<span [dateFieldSegment]="segment">{{ segment.text }}</span>`, its content the consumer's (the
  * segment's text, or a placeholder's own). Its `aria-label` defaults to the segment's name in the
- * locale; the consumer's static `aria-label` replaces it.
+ * locale; the consumer's own `aria-label`, static or bound, replaces it.
  */
 @Directive({
     selector: "[dateFieldSegment]",
     exportAs: "dateFieldSegment",
     host: {
         "[attr.id]": "editable() ? id : null",
-        "[attr.role]": "editable() ? 'spinbutton' : null",
         "[attr.tabindex]": "editable() && !dateField.disabled() ? 0 : null",
-        "[attr.aria-label]": "ariaLabel()",
-        "[attr.aria-labelledby]": "labelledBy()",
         "[attr.aria-valuenow]": "editable() ? segment().value : null",
         "[attr.aria-valuetext]": "editable() ? segment().valueText : null",
         "[attr.aria-valuemin]": "editable() ? segment().min : null",
@@ -76,7 +73,6 @@ export class DateFieldSegment {
     protected readonly dateField = inject(DATE_FIELD);
     private readonly host = injectHost();
     protected readonly id = injectId("primitives-date-field-segment");
-    private readonly ownLabel = ownAttribute("aria-label");
     protected readonly editable = computed(() => this.segment().editable);
     protected readonly writable = computed(
         () =>
@@ -93,11 +89,8 @@ export class DateFieldSegment {
     protected readonly inputMode = computed(() =>
         this.textual() ? "text" : "numeric",
     );
-    protected readonly ariaLabel = computed(
-        () =>
-            this.ownLabel ??
-            (this.editable() ? this.segment().label : null) ??
-            null,
+    protected readonly ariaLabel = computed(() =>
+        this.editable() ? (this.segment().label ?? null) : null,
     );
     protected readonly labelledBy = computed(() => {
         const label = this.dateField.labelledBy();
@@ -109,6 +102,14 @@ export class DateFieldSegment {
         type: this.segment().type,
         placeholder: this.segment().placeholder,
     }));
+
+    constructor() {
+        writeHostAttributes(this.host, {
+            role: () => (this.editable() ? "spinbutton" : null),
+            "aria-label": () => this.ariaLabel(),
+            "aria-labelledby": () => this.labelledBy(),
+        });
+    }
 
     protected onKeyDown(event: KeyboardEvent): void {
         if (

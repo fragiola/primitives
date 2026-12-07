@@ -1,4 +1,8 @@
 import { Directive, signal } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 /** A `group` of items, named by its GroupLabel (spec/listbox.md): `<div listboxGroup>`. */
 @Directive({
@@ -7,9 +11,14 @@ import { Directive, signal } from "@angular/core";
     host: {
         role: "group",
         "data-primitives-part": "listbox-group",
-        "[attr.aria-labelledby]": "labelId() ?? null",
     },
 })
 export class ListboxGroup {
     readonly labelId = signal<string | undefined>(undefined);
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelId() ?? null,
+        });
+    }
 }

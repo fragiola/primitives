@@ -1,4 +1,8 @@
 import { booleanAttribute, Directive, input } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { paginationControl } from "../utils/pagination-control.ts";
 
 /**
@@ -10,7 +14,6 @@ import { paginationControl } from "../utils/pagination-control.ts";
     exportAs: "paginationNext",
     host: {
         "data-primitives-part": "pagination-next",
-        "[attr.type]": "control.attributes().type",
         "[attr.disabled]": "control.attributes().disabled",
         "[attr.aria-disabled]": "control.attributes().ariaDisabled",
         "[attr.data-disabled]": "control.state().disabled ? '' : null",
@@ -22,4 +25,10 @@ export class PaginationNext {
     readonly nativeButton = input(true, { transform: booleanAttribute });
     protected readonly control = paginationControl("next", this.nativeButton);
     readonly state = this.control.state;
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            type: () => this.control.attributes().type,
+        });
+    }
 }

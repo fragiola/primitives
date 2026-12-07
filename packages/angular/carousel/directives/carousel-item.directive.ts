@@ -5,6 +5,10 @@ import {
     input,
     numberAttribute,
 } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { CarouselRoot } from "./carousel-root.directive.ts";
 
 /** What a slide renders with. */
@@ -25,7 +29,6 @@ export interface CarouselItemState {
     host: {
         "data-primitives-part": "carousel-item",
         "[attr.id]": "root.slideId(index())",
-        "[attr.role]": "tabbed() ? 'tabpanel' : 'group'",
         "[attr.aria-roledescription]": "tabbed() ? null : 'slide'",
         "[attr.aria-hidden]": "state().inView ? null : 'true'",
         "[attr.inert]": "state().inView ? null : ''",
@@ -48,4 +51,10 @@ export class CarouselItem {
         index: this.index(),
         inView: this.root.inView().has(this.index()),
     }));
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () => (this.tabbed() ? "tabpanel" : "group"),
+        });
+    }
 }

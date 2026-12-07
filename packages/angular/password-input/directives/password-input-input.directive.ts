@@ -4,6 +4,7 @@ import { writeFieldAria } from "@fragiola/primitives-angular/field";
 import {
     injectEnclosing,
     registerHost,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { PasswordInputRoot } from "./password-input-root.directive.ts";
 
@@ -20,7 +21,6 @@ import { PasswordInputRoot } from "./password-input-root.directive.ts";
         spellcheck: "false",
         "data-primitives-part": "password-input-input",
         "[attr.id]": "root.inputId()",
-        "[attr.type]": "root.visible() ? 'text' : 'password'",
         "[attr.name]": "root.formName() ?? null",
         "[attr.disabled]": "root.data().disabled",
         "[attr.readonly]": "root.data().readonly",
@@ -56,6 +56,9 @@ export class PasswordInputInput {
 
     constructor() {
         const host = this.host;
+        writeHostAttributes(host, {
+            type: () => (this.root.visible() ? "text" : "password"),
+        });
         const { field } = this.root;
         writeFieldAria(field, host, {
             "aria-labelledby": field.labelledBy,
