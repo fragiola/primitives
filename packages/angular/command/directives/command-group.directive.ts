@@ -1,5 +1,9 @@
 import { computed, Directive, type Signal, signal } from "@angular/core";
-import { injectId } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    injectId,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 /**
  * A `group` of Items, named by its GroupLabel, hidden while it shows none (spec/command.md):
@@ -11,7 +15,6 @@ import { injectId } from "@fragiola/primitives-angular/internal";
     host: {
         role: "group",
         "data-primitives-part": "command-group",
-        "[attr.aria-labelledby]": "labelId",
         "[attr.hidden]": "state().hidden ? '' : null",
     },
 })
@@ -23,6 +26,12 @@ export class CommandGroup {
     readonly state = computed(() => ({
         hidden: this.members().every((hidden) => hidden()),
     }));
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelId,
+        });
+    }
 
     /** An Item of the group: its hidden state, until it leaves. */
     register(hidden: Signal<boolean>): () => void {

@@ -1,5 +1,9 @@
 import { booleanAttribute, computed, Directive, input } from "@angular/core";
-import { dataValues } from "@fragiola/primitives-angular/internal";
+import {
+    dataValues,
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 export type SeparatorOrientation = "horizontal" | "vertical";
 
@@ -18,7 +22,6 @@ export interface SeparatorState {
     exportAs: "separator",
     host: {
         "data-primitives-part": "separator-root",
-        "[attr.role]": "state().decorative ? 'none' : 'separator'",
         "[attr.aria-orientation]":
             "state().decorative ? null : state().orientation",
         "[attr.data-orientation]": "data().orientation",
@@ -35,4 +38,10 @@ export class Separator {
     protected readonly data = computed(() =>
         dataValues({ orientation: this.state().orientation }),
     );
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () => (this.state().decorative ? "none" : "separator"),
+        });
+    }
 }

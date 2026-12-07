@@ -4,6 +4,7 @@ import { getDirection } from "@fragiola/primitives/direction";
 import {
     injectHost,
     injectProvidedDirection,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { CarouselRoot } from "./carousel-root.directive.ts";
 
@@ -17,7 +18,6 @@ import { CarouselRoot } from "./carousel-root.directive.ts";
     exportAs: "carouselIndicatorGroup",
     host: {
         "data-primitives-part": "carousel-indicator-group",
-        "[attr.role]": "tabbed() ? 'tablist' : 'group'",
         "[attr.aria-orientation]": "tabbed() ? root.orientation() : null",
         "[attr.data-orientation]": "root.orientation()",
         "(keydown)": "onKeyDown($event)",
@@ -31,6 +31,12 @@ export class CarouselIndicatorGroup {
         () => this.root.variant() === "tabbed",
     );
     readonly state = this.root.state;
+
+    constructor() {
+        writeHostAttributes(this.host, {
+            role: () => (this.tabbed() ? "tablist" : "group"),
+        });
+    }
 
     protected onKeyDown(event: KeyboardEvent): void {
         if (!this.tabbed()) {

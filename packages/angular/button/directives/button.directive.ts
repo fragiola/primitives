@@ -6,6 +6,7 @@ import {
     dataValues,
     injectHost,
     ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 
 export type { ButtonType };
@@ -26,8 +27,6 @@ export interface ButtonState {
     exportAs: "button",
     host: {
         "data-primitives-part": "button-root",
-        "[attr.type]": "attributes().type",
-        "[attr.role]": "attributes().role",
         "[attr.disabled]": "attributes().disabled",
         "[attr.aria-disabled]": "attributes()['aria-disabled']",
         "[attr.tabindex]": "attributes().tabindex",
@@ -65,6 +64,10 @@ export class Button {
     protected readonly data = computed(() => dataValues(this.state()));
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            type: () => this.attributes().type,
+            role: () => this.attributes().role,
+        });
         buttonBehaviour(injectHost(), {
             disabled: this.disabled,
             nativeButton: this.nativeButton,

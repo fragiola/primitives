@@ -6,6 +6,10 @@ import {
     input,
     numberAttribute,
 } from "@angular/core";
+import {
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { controlAttributes } from "../utils/pagination-control.ts";
 import { PaginationRoot } from "./pagination-root.directive.ts";
 
@@ -26,7 +30,6 @@ export interface PaginationItemState {
     exportAs: "paginationItem",
     host: {
         "data-primitives-part": "pagination-item",
-        "[attr.type]": "attributes().type",
         "[attr.disabled]": "attributes().disabled",
         "[attr.aria-disabled]": "attributes().ariaDisabled",
         "[attr.aria-current]": "state().current ? 'page' : null",
@@ -49,6 +52,12 @@ export class PaginationItem {
     protected readonly attributes = computed(() =>
         controlAttributes(this.nativeButton(), this.state().disabled),
     );
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            type: () => this.attributes().type,
+        });
+    }
 
     protected press(event: Event): void {
         if (this.state().disabled) {

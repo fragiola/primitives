@@ -4,7 +4,11 @@ import {
     formatColor,
     parseColor,
 } from "@fragiola/primitives/color";
-import { injectColorPickerBinding } from "@fragiola/primitives-angular/internal";
+import {
+    injectColorPickerBinding,
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 /** What a ColorSwatch renders with (spec/color-swatch.md). */
 export interface ColorSwatchState {
@@ -31,8 +35,6 @@ const TRANSPARENT: Color = {
     host: {
         role: "img",
         "data-primitives-part": "color-swatch-root",
-        "[attr.aria-label]": "label()",
-        "[attr.aria-labelledby]": "ariaLabelledby() ?? null",
         "[style.--color-swatch-color]": "css()",
         "[style.--color-swatch-color-opaque]": "opaque()",
     },
@@ -70,4 +72,11 @@ export class ColorSwatch {
             this.ariaLabel() ??
             (this.ariaLabelledby() === undefined ? this.css() : null),
     );
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-label": () => this.label(),
+            "aria-labelledby": () => this.ariaLabelledby() ?? null,
+        });
+    }
 }

@@ -11,6 +11,7 @@ import {
     injectFlush,
     injectHost,
     injectProvidedDirection,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { MONTH_CALENDAR } from "../utils/month-calendar-state.ts";
 
@@ -25,7 +26,6 @@ import { MONTH_CALENDAR } from "../utils/month-calendar-state.ts";
         role: "grid",
         "[attr.data-primitives-part]": "calendar.part('grid')",
         "[attr.id]": "calendar.gridId()",
-        "[attr.aria-labelledby]": "calendar.headingId()",
         "[attr.aria-multiselectable]":
             "calendar.mode === 'range' ? 'true' : null",
         "[attr.aria-readonly]": "calendar.readOnly() ? 'true' : null",
@@ -40,6 +40,9 @@ export class MonthCalendarGrid {
 
     constructor() {
         const grid = injectHost();
+        writeHostAttributes(grid, {
+            "aria-labelledby": () => this.calendar.headingId(),
+        });
         const calendar = this.calendar;
         // a started range takes Escape before an enclosing overlay's layer (a picker) closes it
         let stop: (() => void) | null = null;

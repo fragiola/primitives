@@ -14,6 +14,7 @@ import {
     injectFlush,
     injectHost,
     injectProvidedDirection,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { CALENDAR } from "../utils/calendar-state.ts";
 
@@ -28,7 +29,6 @@ import { CALENDAR } from "../utils/calendar-state.ts";
         role: "grid",
         "[attr.data-primitives-part]": "calendar.part('grid')",
         "[attr.id]": "calendar.gridId(offset())",
-        "[attr.aria-labelledby]": "calendar.headingId(offset())",
         "[attr.aria-multiselectable]":
             "calendar.mode === 'range' ? 'true' : null",
         "[attr.aria-readonly]": "calendar.readOnly() ? 'true' : null",
@@ -52,6 +52,9 @@ export class CalendarGrid {
 
     constructor() {
         const grid = injectHost();
+        writeHostAttributes(grid, {
+            "aria-labelledby": () => this.calendar.headingId(this.offset()),
+        });
         const calendar = this.calendar;
         // a started range takes Escape before an enclosing overlay's layer (a picker, a dialog, a
         // popover) closes it, and the next Escape closes (spec/calendar.md, "Keyboard"). The

@@ -1,5 +1,9 @@
 import { Directive } from "@angular/core";
-import { injectId } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    injectId,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 /** A `group` of items, named by its GroupLabel (spec/combobox.md): `<div comboboxGroup>`. */
 @Directive({
@@ -8,10 +12,15 @@ import { injectId } from "@fragiola/primitives-angular/internal";
     host: {
         role: "group",
         "data-primitives-part": "combobox-group",
-        "[attr.aria-labelledby]": "labelId",
     },
 })
 export class ComboboxGroup {
     /** Its GroupLabel's id. */
     readonly labelId = `${injectId("primitives-combobox-group")}-label`;
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelId,
+        });
+    }
 }

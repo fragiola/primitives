@@ -15,8 +15,10 @@ import { openOverlaySession } from "@fragiola/primitives/overlay";
 import {
     dataValues,
     type FocusTarget,
+    injectHost,
     registerHost,
     resolveFocusTarget,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { PopoverRoot } from "./popover-root.directive.ts";
 
@@ -49,8 +51,6 @@ const RETURNS_FOCUS_UNFOCUSED = new Set([
         tabindex: "-1",
         "data-primitives-part": "popover-popup",
         "[attr.id]": "root.overlay.popupId",
-        "[attr.aria-labelledby]": "root.titleId() ?? null",
-        "[attr.aria-describedby]": "root.descriptionId() ?? null",
         "[attr.data-open]": "data().open",
         "[attr.data-closed]": "data().closed",
         "[attr.data-side]": "data().side",
@@ -83,6 +83,10 @@ export class PopoverPopup {
     private readonly popup = registerHost(this.root.overlay.popup);
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.root.titleId() ?? null,
+            "aria-describedby": () => this.root.descriptionId() ?? null,
+        });
         const overlay = this.root.overlay;
         const popup = this.popup;
         afterRenderEffect((onCleanup) => {

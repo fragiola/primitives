@@ -8,7 +8,8 @@ import {
 import { type ProgressStatus, progressValue } from "@fragiola/primitives/range";
 import {
     dataValues,
-    ownAttribute,
+    injectHost,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 
 export interface ProgressState {
@@ -42,7 +43,6 @@ export function statusAttributes(status: ProgressStatus) {
         "[attr.aria-valuemax]": "state().max",
         "[attr.aria-valuenow]": "state().value",
         "[attr.aria-valuetext]": "valueText()",
-        "[attr.aria-labelledby]": "labelledBy()",
         "[attr.data-indeterminate]": "data().indeterminate",
         "[attr.data-progressing]": "data().progressing",
         "[attr.data-complete]": "data().complete",
@@ -64,7 +64,6 @@ export class ProgressRoot {
 
     /** The Label's id, while a Label is rendered. */
     readonly labelId = signal<string | undefined>(undefined);
-    private readonly ownLabelledBy = ownAttribute("aria-labelledby");
     private readonly progress = computed(() =>
         progressValue(this.value(), {
             min: this.min(),
@@ -92,7 +91,11 @@ export class ProgressRoot {
         }
         return status === "indeterminate" ? null : formattedValue;
     });
-    protected readonly labelledBy = computed(
-        () => this.ownLabelledBy ?? this.labelId() ?? null,
-    );
+    protected readonly labelledBy = computed(() => this.labelId() ?? null);
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.labelledBy(),
+        });
+    }
 }

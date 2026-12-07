@@ -13,8 +13,10 @@ import { lockScroll } from "@fragiola/primitives/scroll-lock";
 import {
     dataValues,
     type FocusTarget,
+    injectHost,
     registerHost,
     resolveFocusTarget,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { DIALOG_NESTING } from "../utils/dialog-nesting.ts";
 import { DialogRootBase } from "./dialog-root-base.ts";
@@ -50,14 +52,10 @@ function firstClose(popup: HTMLElement, part: string): HTMLElement | null {
         },
     ],
     host: {
-        "[attr.role]":
-            "root.component === 'alert-dialog' ? 'alertdialog' : 'dialog'",
         "aria-modal": "true",
         tabindex: "-1",
         "[attr.data-primitives-part]": "root.part('popup')",
         "[attr.id]": "root.overlay.popupId",
-        "[attr.aria-labelledby]": "root.titleId() ?? null",
-        "[attr.aria-describedby]": "root.descriptionId() ?? null",
         "[attr.hidden]": "root.overlay.presence.mounted() ? null : ''",
         "[style.--nested-dialogs]":
             "root.nestsDrawers ? null : root.nestedDialogs()",
@@ -101,6 +99,14 @@ export class DialogPopup {
     });
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () =>
+                this.root.component === "alert-dialog"
+                    ? "alertdialog"
+                    : "dialog",
+            "aria-labelledby": () => this.root.titleId() ?? null,
+            "aria-describedby": () => this.root.descriptionId() ?? null,
+        });
         const popup = registerHost(this.root.overlay.popup);
         const root = this.root;
         const overlay = root.overlay;

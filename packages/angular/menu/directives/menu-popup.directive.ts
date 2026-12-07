@@ -16,8 +16,10 @@ import { openOverlaySession } from "@fragiola/primitives/overlay";
 import { lockScroll } from "@fragiola/primitives/scroll-lock";
 import {
     dataValues,
+    injectHost,
     injectProvidedDirection,
     registerHost,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import { menuItems } from "./menu-items.ts";
 import { MenuRootBase } from "./menu-root-base.ts";
@@ -52,8 +54,6 @@ const RETURNS_FOCUS_UNFOCUSED = new Set(["none", "imperative-action"]);
         "[attr.id]": "level.overlay.popupId",
         // the active trigger names the menu (a submenu's: its SubmenuTrigger); no button names a
         // context menu (spec/context-menu.md)
-        "[attr.aria-labelledby]":
-            "contextMenu ? null : (level.overlay.activeTriggerId() ?? level.overlay.triggerId)",
         "[attr.data-open]": "data().open",
         "[attr.data-closed]": "data().closed",
         "[attr.data-side]": "data().side",
@@ -91,6 +91,13 @@ export class MenuPopup {
         !this.level.nested && this.level.component === "context-menu";
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () =>
+                this.contextMenu
+                    ? null
+                    : (this.level.overlay.activeTriggerId() ??
+                      this.level.overlay.triggerId),
+        });
         const level = this.level;
         const overlay = level.overlay;
         const popup = this.popup;

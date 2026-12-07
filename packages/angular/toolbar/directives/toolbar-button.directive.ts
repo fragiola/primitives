@@ -13,6 +13,7 @@ import {
     injectHost,
     injectRovingItem,
     ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import {
     type ToolbarItemState,
@@ -29,8 +30,6 @@ import {
     exportAs: "toolbarButton",
     host: {
         "data-primitives-part": "toolbar-button",
-        "[attr.type]": "attributes().type",
-        "[attr.role]": "attributes().role",
         "[attr.disabled]": "attributes().disabled",
         "[attr.aria-disabled]": "attributes()['aria-disabled']",
         "[attr.tabindex]": "attributes().tabindex",
@@ -74,6 +73,10 @@ export class ToolbarButton {
     protected readonly data = computed(() => dataValues(this.state()));
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            type: () => this.attributes().type,
+            role: () => this.attributes().role,
+        });
         buttonBehaviour(injectHost(), {
             disabled: this.isDisabled,
             nativeButton: this.nativeButton,

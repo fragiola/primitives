@@ -1,5 +1,9 @@
 import { Directive, inject } from "@angular/core";
-import { registerHost } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    registerHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { ComboboxRoot } from "./combobox-root.directive.ts";
 
 /**
@@ -11,7 +15,6 @@ import { ComboboxRoot } from "./combobox-root.directive.ts";
     exportAs: "comboboxChips",
     host: {
         "data-primitives-part": "combobox-chips",
-        "[attr.role]": "root.values().length > 0 ? 'toolbar' : null",
         "(mousedown)": "root.pressToOpen($event)",
     },
 })
@@ -19,6 +22,9 @@ export class ComboboxChips {
     protected readonly root = inject(ComboboxRoot);
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () => (this.root.values().length > 0 ? "toolbar" : null),
+        });
         registerHost(this.root.chips);
     }
 }

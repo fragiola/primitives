@@ -34,7 +34,10 @@ export class ColorPickerEyeDropperTrigger {
     /** The pick in progress: aborted by the next press and when the trigger is destroyed. */
     private pending: AbortController | null = null;
     protected readonly element = conditionalView(this.supported, (element) => {
-        element.setAttribute("type", "button");
+        // the consumer's own `type` wins (a bound one is applied after this, by the view)
+        if (!element.hasAttribute("type")) {
+            element.setAttribute("type", "button");
+        }
         element.setAttribute(
             "data-primitives-part",
             "color-picker-eye-dropper-trigger",

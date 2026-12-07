@@ -11,7 +11,11 @@ import {
     FIELDSET_CONTEXT,
     type FieldsetContext,
 } from "@fragiola/primitives-angular/field";
-import { dataValue } from "@fragiola/primitives-angular/internal";
+import {
+    dataValue,
+    injectHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 
 export interface FieldsetState {
     disabled: boolean;
@@ -35,7 +39,6 @@ export interface FieldsetState {
     ],
     host: {
         "data-primitives-part": "fieldset-root",
-        "[attr.aria-labelledby]": "legendId() ?? null",
         "[attr.disabled]": "dataDisabled()",
         "[attr.data-disabled]": "dataDisabled()",
     },
@@ -59,4 +62,10 @@ export class FieldsetRoot {
     protected readonly dataDisabled = computed(() =>
         dataValue(this.isDisabled()),
     );
+
+    constructor() {
+        writeHostAttributes(injectHost(), {
+            "aria-labelledby": () => this.legendId() ?? null,
+        });
+    }
 }

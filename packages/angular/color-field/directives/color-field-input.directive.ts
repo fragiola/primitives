@@ -1,6 +1,10 @@
 import { computed, Directive, inject } from "@angular/core";
 import { writeFieldAria } from "@fragiola/primitives-angular/field";
-import { registerHost } from "@fragiola/primitives-angular/internal";
+import {
+    injectHost,
+    registerHost,
+    writeHostAttributes,
+} from "@fragiola/primitives-angular/internal";
 import { ColorFieldRoot } from "./color-field-root.directive.ts";
 
 /**
@@ -18,7 +22,6 @@ import { ColorFieldRoot } from "./color-field-root.directive.ts";
         spellcheck: "false",
         "data-primitives-part": "color-field-input",
         "[attr.id]": "root.inputId()",
-        "[attr.role]": "channelMode() ? 'spinbutton' : null",
         "[attr.inputmode]": "channelMode() ? 'decimal' : null",
         "[value]": "root.inputValue()",
         // the attribute follows the value, as React's controlled input: a server render writes
@@ -65,6 +68,9 @@ export class ColorFieldInput {
     );
 
     constructor() {
+        writeHostAttributes(injectHost(), {
+            role: () => (this.channelMode() ? "spinbutton" : null),
+        });
         const { field } = this.root;
         writeFieldAria(field, this.input, {
             "aria-labelledby": field.labelledBy,

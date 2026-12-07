@@ -9,7 +9,7 @@ import {
 import {
     dataValues,
     injectHost,
-    ownAttribute,
+    writeHostAttributes,
 } from "@fragiola/primitives-angular/internal";
 import {
     MONTH_CALENDAR,
@@ -28,7 +28,6 @@ import type { MonthCalendarItem } from "../utils/month-calendar-value.ts";
     host: {
         role: "gridcell",
         "[attr.data-primitives-part]": "calendar.part('cell')",
-        "[attr.aria-label]": "label()",
         "[attr.tabindex]": "state().focused && !state().disabled ? 0 : -1",
         "[attr.aria-selected]": "state().selected ? 'true' : null",
         "[attr.aria-disabled]":
@@ -62,11 +61,8 @@ export class MonthCalendarCell {
     readonly text = computed(() =>
         this.calendar.units().text(this.calendar.locale(), this.index()),
     );
-    private readonly ownLabel = ownAttribute("aria-label");
-    protected readonly label = computed(
-        () =>
-            this.ownLabel ??
-            this.calendar.units().name(this.calendar.locale(), this.index()),
+    protected readonly label = computed(() =>
+        this.calendar.units().name(this.calendar.locale(), this.index()),
     );
     protected readonly data = computed(() => {
         const state = this.state();
@@ -84,6 +80,9 @@ export class MonthCalendarCell {
 
     constructor() {
         const host = injectHost();
+        writeHostAttributes(host, {
+            "aria-label": () => this.label(),
+        });
         const cells = this.calendar.cells;
         let key: number | null = null;
         const release = () => {
