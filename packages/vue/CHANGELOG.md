@@ -1,5 +1,13 @@
 # @fragiola/primitives-vue
 
+## 0.3.2
+
+### Patch Changes
+
+- [#154](https://github.com/fragiola/primitives/pull/154) [`1c28aab`](https://github.com/fragiola/primitives/commit/1c28aab53c3dc79bf3b88f974c42cd46d295fc43) Thanks [@maurodesouza](https://github.com/maurodesouza)! - The parts that render no element (the Roots of Dialog, AlertDialog, Drawer, Popover, HoverCard, Tooltip, Menu and its SubmenuRoot, ContextMenu, Autocomplete, Combobox, Select, CascadeSelect, ColorPickerPopover, the pickers and CalendarView; Tooltip's and Toast's Providers; every Portal; Autocomplete's and Combobox's Value; `DirectionProvider`) declare `inheritAttrs: false`: the attributes given to one go nowhere, as in React, instead of landing on the single element its slot renders, and several children no longer log Vue's "Extraneous non-props attributes" warning. No API change.
+- Updated dependencies [[`fbae989`](https://github.com/fragiola/primitives/commit/fbae9899ee31ae6a67c9ce74effd003aa48ab705)]:
+  - @fragiola/primitives@0.3.2
+
 ## 0.3.1
 
 ### Patch Changes

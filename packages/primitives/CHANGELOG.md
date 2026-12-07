@@ -1,5 +1,11 @@
 # @fragiola/primitives
 
+## 0.3.2
+
+### Patch Changes
+
+- [#157](https://github.com/fragiola/primitives/pull/157) [`fbae989`](https://github.com/fragiola/primitives/commit/fbae9899ee31ae6a67c9ce74effd003aa48ab705) Thanks [@maurodesouza](https://github.com/maurodesouza)! - Angular: a picker's Trigger (DatePicker, DateRangePicker, the month and year pickers, DatePickerInput), ColorPickerPopover's Trigger and Menu's and ContextMenu's SubmenuTrigger keep the consumer's own id, static or bound, instead of overwriting it with a generated one; the field's label (`for`, `aria-labelledby`) and a submenu's `aria-labelledby` point at the rendered id, as in React and Vue. Inside a `[fieldRoot]`, a control's bound `[attr.aria-labelledby]` (and `aria-describedby`, `aria-invalid`) now wins over the field's value, as a static one did. Every framework: a Toast Provider takes a manager typed with the app's data (`createToastManager<Order>()`), which `update`'s function form made fail with TS2322.
+
 ## 0.3.1
 
 ### Patch Changes
