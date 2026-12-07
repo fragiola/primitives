@@ -42,6 +42,17 @@ export interface ToastObject<Data = unknown> extends ToastUpdate<Data> {
     readonly updateKey: number;
 }
 
+/**
+ * `update`'s function form: the open toast in, its change out. Declared as a method (whose
+ * parameters TypeScript compares both ways, as those of the manager's own methods), so a manager
+ * of the app's `Data` (`createToastManager<Order>()`) still is a `ToastManager<unknown>`: what a
+ * Toast Provider takes, in every framework. As a plain function type, its `toast` parameter made
+ * `Data` invariant and refused it.
+ */
+type ToastUpdater<Data> = {
+    updater(toast: ToastObject<Data>): ToastUpdate<Data>;
+}["updater"];
+
 /** A promise toast's three states: each a title, options, or a function of the result. */
 export interface ToastPromiseOptions<Value, Data = unknown> {
     loading: string | ToastOptions<Data>;
@@ -75,12 +86,7 @@ export interface ToastManager<Data = unknown> {
     /** Adds a toast (or updates the open one with its id); returns its id. */
     add(options: ToastOptions<Data>): string;
     /** Changes an open toast; ignored for a closing or unknown one. */
-    update(
-        id: string,
-        updates:
-            | ToastUpdate<Data>
-            | ((toast: ToastObject<Data>) => ToastUpdate<Data>),
-    ): void;
+    update(id: string, updates: ToastUpdate<Data> | ToastUpdater<Data>): void;
     /** Closes a toast, or every toast without an id. */
     close(id?: string): void;
     /**
@@ -281,9 +287,7 @@ export function createToastManager<Data = unknown>(
 
     function update(
         id: string,
-        updates:
-            | ToastUpdate<Data>
-            | ((toast: ToastObject<Data>) => ToastUpdate<Data>),
+        updates: ToastUpdate<Data> | ToastUpdater<Data>,
     ) {
         const entry = find(id);
         const current = snapshot.find((toast) => toast.id === id);
