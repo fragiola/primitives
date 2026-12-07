@@ -1,5 +1,12 @@
 # @fragiola/primitives-react
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [[`fbae989`](https://github.com/fragiola/primitives/commit/fbae9899ee31ae6a67c9ce74effd003aa48ab705)]:
+  - @fragiola/primitives@0.3.2
+
 ## 0.3.1
 
 ### Patch Changes
