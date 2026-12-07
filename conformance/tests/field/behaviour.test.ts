@@ -77,9 +77,13 @@ test.describe("field / basic", () => {
         await expectSubmitted(page, "email=ada@example.com");
     });
 
-    test("a disabled field disables its control", async ({ page }) => {
-        await expect(textbox(page, "Nickname")).toBeDisabled();
-        await expect(textbox(page, "Nickname")).toHaveAccessibleDescription(
+    test("a disabled field disables its control, which keeps its own aria-labelledby", async ({
+        page,
+    }) => {
+        // the consumer's aria-labelledby wins over the field's label (bound in Angular's fixture)
+        const nickname = textbox(page, "Nickname Shown on your profile.");
+        await expect(nickname).toBeDisabled();
+        await expect(nickname).toHaveAccessibleDescription(
             "Shown on your profile.",
         );
     });
