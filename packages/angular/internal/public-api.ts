@@ -1,5 +1,5 @@
 // The entry of @fragiola/primitives-angular/internal: what the components' entries share (state
-// attributes, a color picker's binding, controllable inputs, the overlay root, presence, the portal, host registration,
+// attributes, a color picker's binding, controllable inputs, the overlay root, presence, the portal, host registration, a part's host attributes (the consumer's win),
 // ids and label ids, a part's rendered id, change details, the handles and triggers of detached triggers, the hidden form inputs, structural views, own attributes, the
 // provided direction, a disclosure panel's transitions, a button's behaviour, a disabled link's press, the roving-focus scope and a
 // ToggleGroup's context, the virtual lists' rows, a drop target for files and a polite live region).
@@ -15,6 +15,7 @@ export * from "./utils/controllable.ts";
 export * from "./utils/file-drop-target.ts";
 export * from "./utils/flush.ts";
 export * from "./utils/hidden-input.ts";
+export * from "./utils/host-attributes.ts";
 export * from "./utils/host-element.ts";
 export * from "./utils/inject-enclosing.ts";
 export * from "./utils/inject-id.ts";
