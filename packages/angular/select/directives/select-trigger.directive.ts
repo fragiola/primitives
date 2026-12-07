@@ -1,4 +1,4 @@
-import { computed, Directive, inject } from "@angular/core";
+import { type AfterViewInit, computed, Directive, inject } from "@angular/core";
 import {
     createTypeahead,
     menuKeyTarget,
@@ -57,7 +57,8 @@ const TYPEAHEAD_SPACE = 500;
         "(blur)": "root.field.blurred()",
     },
 })
-export class SelectTrigger {
+export class SelectTrigger implements AfterViewInit {
+    private readonly readId: () => void;
     protected readonly root = inject(SelectRoot);
     readonly state = computed<SelectTriggerState>(() => ({
         open: this.root.overlay.open(),
@@ -85,11 +86,16 @@ export class SelectTrigger {
             "aria-invalid": field.ariaInvalid,
         });
         // the consumer's own id wins (the label's `for` points at it)
-        writeRenderedId(
+        this.readId = writeRenderedId(
             host,
             this.root.overlay.triggerId,
             this.root.triggerElementId,
         );
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     protected onClick(event: MouseEvent): void {

@@ -1,5 +1,6 @@
 import "@angular/compiler";
 import {
+    type AfterViewInit,
     Component,
     Directive,
     provideZonelessChangeDetection,
@@ -21,10 +22,16 @@ afterEach(() => TestBed.resetTestingModule());
 
 /** A part with a generated id, as a picker's Trigger (`writeRenderedId`). */
 @Directive({ selector: "[testPart]" })
-class TestPart {
+class TestPart implements AfterViewInit {
     readonly rendered = signal<string | undefined>(undefined);
-    constructor() {
-        writeRenderedId(injectHost(), "generated", this.rendered);
+    private readonly readId = writeRenderedId(
+        injectHost(),
+        "generated",
+        this.rendered,
+    );
+
+    ngAfterViewInit(): void {
+        this.readId();
     }
 }
 

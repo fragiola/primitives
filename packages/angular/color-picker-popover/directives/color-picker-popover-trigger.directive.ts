@@ -1,4 +1,4 @@
-import { computed, Directive, inject } from "@angular/core";
+import { type AfterViewInit, computed, Directive, inject } from "@angular/core";
 import {
     dataValues,
     registerHost,
@@ -29,7 +29,8 @@ import {
         "(click)": "onClick($event)",
     },
 })
-export class ColorPickerPopoverTrigger {
+export class ColorPickerPopoverTrigger implements AfterViewInit {
+    private readonly readId: () => void;
     protected readonly root = inject(ColorPickerPopoverRoot);
     readonly state = computed<ColorPickerPopoverState>(() => this.root.state());
     protected readonly data = computed(() => dataValues(this.state()));
@@ -37,11 +38,16 @@ export class ColorPickerPopoverTrigger {
 
     constructor() {
         const { overlay } = this.root;
-        writeRenderedId(
+        this.readId = writeRenderedId(
             registerHost(overlay.singleTrigger),
             overlay.triggerId,
             overlay.singleTriggerId,
         );
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     protected onClick(event: MouseEvent): void {

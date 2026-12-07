@@ -1,4 +1,5 @@
 import {
+    type AfterViewInit,
     booleanAttribute,
     computed,
     DestroyRef,
@@ -51,7 +52,8 @@ export interface MenuSubmenuTriggerState {
         "(pointerleave)": "onPointerLeave($event)",
     },
 })
-export class MenuSubmenuTrigger {
+export class MenuSubmenuTrigger implements AfterViewInit {
+    private readonly readId: () => void;
     /** A DirectionProvider's direction, else `null` (the computed one is read). */
     private readonly direction = injectProvidedDirection();
     protected readonly submenu = inject(MenuRootBase);
@@ -79,8 +81,17 @@ export class MenuSubmenuTrigger {
 
     constructor() {
         const { overlay } = this.submenu;
-        writeRenderedId(this.host, overlay.triggerId, overlay.singleTriggerId);
+        this.readId = writeRenderedId(
+            this.host,
+            overlay.triggerId,
+            overlay.singleTriggerId,
+        );
         inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     private requireParent(): MenuRootBase {
