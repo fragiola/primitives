@@ -234,7 +234,8 @@ cancelled pick) changes nothing.
 ### `/color-picker/popover`
 
 A `<form>`: a ColorPicker (`defaultValue` `"#336699"`, `name` `"accent"`) holding a
-ColorPickerPopover: its Trigger (`aria-label` **"Accent color"**) holds a ColorSwatch; its Portal,
+ColorPickerPopover: its Trigger (`aria-label` **"Accent color"**, the consumer's id
+`accent-trigger`) holds a ColorSwatch; its Portal,
 Positioner and Popup (`aria-label` **"Accent color picker"**) hold a ColorArea (Inputs
 **"Saturation"**, **"Brightness"**), a hue ColorSlider (**"Hue"**) and a hex ColorField
 (**"Hex"**). Then **"After"** and **"Submit"** buttons. Output: `value: ...`, `open: ...`, `reason:
@@ -242,8 +243,8 @@ Positioner and Popup (`aria-label` **"Accent color picker"**) hold a ColorArea (
 
 Checks:
 
-1. A button "Accent color" with `aria-haspopup="dialog"`, `aria-expanded="false"`; no dialog; its
-   ColorSwatch's `--color-swatch-color` is `rgb(51, 102, 153)`.
+1. A button "Accent color" with `aria-haspopup="dialog"`, `aria-expanded="false"`, the consumer's
+   id `accent-trigger`; no dialog; its ColorSwatch's `--color-swatch-color` is `rgb(51, 102, 153)`.
 2. A click on it opens the dialog "Accent color picker" (`open: true`, `reason: trigger-press`),
    the trigger `aria-expanded="true"`, `aria-controls` the popup's id, `data-popup-open`; focus on
    "Saturation" (the first tabbable).

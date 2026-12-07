@@ -187,8 +187,10 @@ otherwise.
 A control inside a `Field.Root` reads the field from its context. It must:
 
 1. **Take the field's ids.** It uses the field's control `id` on its labelable element (unless the
-   consumer gives one). It sets `aria-labelledby` to the label's `id`, and `aria-describedby` and
-   `aria-invalid` as for the Control.
+   consumer gives one: the label's `for` then points at the consumer's). It sets `aria-labelledby`
+   to the label's `id`, and `aria-describedby` and `aria-invalid` as for the Control, each unless
+   the consumer gives its own: the consumer's attribute wins, static or bound
+   ([API mapping](README.md#api-mapping-by-framework)).
 2. **Take the field's `name` and `disabled`.** The field's `name` wins over the control's.
    `disabled` on either disables it.
 3. **Report its interaction:** focus and blur (`focused`, `touched`), and each change of its value
@@ -270,8 +272,10 @@ A `<form>` with:
 - a field `name="email"`: Label **"Email"**; a Control `type="email"`, `required`; Description
   **"We never share it."**; an Error `match="valueMissing"` **"Enter your email."**; an Error
   `match="typeMismatch"` **"Enter a valid email."**;
-- a field `name="nickname"`, `disabled`: Label **"Nickname"**, a Control, Description
-  **"Shown on your profile."**;
+- a field `name="nickname"`, `disabled`: Label **"Nickname"** with the consumer's id
+  `nickname-label`, a Control with the consumer's own `aria-labelledby`
+  `"nickname-label nickname-description"` (Angular's fixture binds it: `[attr.aria-labelledby]`),
+  Description **"Shown on your profile."** with the consumer's id `nickname-description`;
 - a **"Submit"** button.
 
 Output: `form: ...`.
@@ -289,7 +293,8 @@ Checks:
    "Enter a valid email." instead. Completing it to `ada@example.com` hides it and removes
    `aria-invalid`. "Submit" then gives `form: email=ada@example.com`. The disabled field submits
    nothing.
-6. The textbox "Nickname" is disabled.
+6. The textbox "Nickname" is disabled. It keeps its own `aria-labelledby` (the consumer's wins
+   over the field's label): it is named "Nickname Shown on your profile."
 7. Axe finds no violation, before and after the failed submission.
 
 ### `/field/validation`
@@ -445,12 +450,13 @@ A [Form](form.md) with three fields around the controls added in stage 1; the co
   with **"Cheese"**, **"Ham"** and **"Pineapple"** (values `cheese`, `ham`, `pineapple`);
   Description **"Pick at least one."**; an Error with no children. Its `validate` returns
   **"Choose a topping."** for an empty array.
-- `name="arrival"`: Label **"Arrival"**; a DatePicker `required` (en-US) whose Trigger reads
-  the value (or "none"), its Popup (`aria-label` **"Choose date"**) holding a
+- `name="arrival"`: Label **"Arrival"**; a DatePicker `required` (en-US) whose Trigger (with the
+  consumer's id `arrival-trigger`) reads the value (or "none"), its Popup (`aria-label` **"Choose date"**) holding a
   bound Calendar with **"Previous month"** / **"Next month"**; Description
   **"The day you arrive."**; an Error **"Choose a date."**.
-- `name="stay"`: Label **"Stay"**; a DateRangePicker `required` (en-US) whose Trigger reads
-  the range (or "none"), its Popup (`aria-label` **"Choose dates"**) holding a
+- `name="stay"`: Label **"Stay"**; a DateRangePicker `required` (en-US) whose Trigger (with the
+  consumer's id `stay-trigger`; Angular's fixture binds it: `[attr.id]`) reads the range (or
+  "none"), its Popup (`aria-label` **"Choose dates"**) holding a
   bound RangeCalendar; Description **"From check-in to check-out."**; an Error
   **"Choose your dates."**.
 - a **"Submit"** button.
@@ -461,7 +467,8 @@ Checks:
 
 1. A `group` named "Toppings", described by "Pick at least one."; a `button` named "Arrival none"
    (the label, then its content), described by "The day you arrive."; a `button` named
-   "Stay none", described by "From check-in to check-out.". A click on the label "Arrival"
+   "Stay none", described by "From check-in to check-out.". Each trigger keeps the consumer's id,
+   which its label's `for` and its `aria-labelledby` point at. A click on the label "Arrival"
    focuses its trigger (and opens nothing).
 2. "Submit" submits nothing and focuses "Cheese" (the first invalid field's focus target). The
    group and both triggers are `aria-invalid="true"`, and "Choose a topping.", "Choose a date."
