@@ -76,7 +76,7 @@ const TOPPINGS = [
             <div fieldRoot [name]="'arrival'" [class]="styles.root">
                 <label fieldLabel [class]="styles.label">Arrival</label>
                 <ng-container datePickerRoot [(value)]="arrival" required locale="en-US">
-                    <button datePickerTrigger [class]="pickerStyles.trigger">{{ iso(arrival()) ?? "none" }}</button>
+                    <button datePickerTrigger id="arrival-trigger" [class]="pickerStyles.trigger">{{ iso(arrival()) ?? "none" }}</button>
                     <ng-container *datePickerPortal>
                         <div datePickerPositioner [sideOffset]="4" [class]="pickerStyles.positioner">
                             <div datePickerPopup aria-label="Choose date" [class]="pickerStyles.popup">
@@ -93,7 +93,7 @@ const TOPPINGS = [
             <div fieldRoot [name]="'stay'" [class]="styles.root">
                 <label fieldLabel [class]="styles.label">Stay</label>
                 <ng-container dateRangePickerRoot [(value)]="stay" required locale="en-US">
-                    <button datePickerTrigger [class]="pickerStyles.trigger">{{ isoRange(stay()) ?? "none" }}</button>
+                    <button datePickerTrigger [attr.id]="'stay-trigger'" [class]="pickerStyles.trigger">{{ isoRange(stay()) ?? "none" }}</button>
                     <ng-container *datePickerPortal>
                         <div datePickerPositioner [sideOffset]="4" [class]="pickerStyles.positioner">
                             <div datePickerPopup aria-label="Choose dates" [class]="pickerStyles.popup">

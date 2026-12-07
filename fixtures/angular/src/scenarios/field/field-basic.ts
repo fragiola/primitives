@@ -19,9 +19,9 @@ import { FIELD_PARTS } from "./field-parts.ts";
                 <div *fieldError="'typeMismatch'" [class]="styles.error">Enter a valid email.</div>
             </div>
             <div fieldRoot [name]="'nickname'" [disabled]="true" [class]="styles.root">
-                <label fieldLabel [class]="styles.label">Nickname</label>
-                <input fieldControl [class]="styles.control" />
-                <p fieldDescription [class]="styles.description">Shown on your profile.</p>
+                <label fieldLabel id="nickname-label" [class]="styles.label">Nickname</label>
+                <input fieldControl [attr.aria-labelledby]="'nickname-label nickname-description'" [class]="styles.control" />
+                <p fieldDescription id="nickname-description" [class]="styles.description">Shown on your profile.</p>
             </div>
             <button type="submit">Submit</button>
         </form>

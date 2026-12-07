@@ -54,6 +54,8 @@ test("color-picker / popover: the trigger, the positioner and the popup", async 
     await openScenario(page, "/color-picker/popover");
     const trigger = part(page, "color-picker-popover", "trigger");
     await expect(trigger).toHaveAttribute("type", "button");
+    // the consumer's id is kept
+    await expect(trigger).toHaveAttribute("id", "accent-trigger");
     await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).not.toHaveAttribute("aria-controls");

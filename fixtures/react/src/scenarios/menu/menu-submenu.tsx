@@ -15,7 +15,9 @@ export function MenuSubmenu() {
                                 New file
                             </Menu.Item>
                             <Menu.SubmenuRoot>
-                                <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
+                                <Menu.SubmenuTrigger id="share-trigger">
+                                    Share
+                                </Menu.SubmenuTrigger>
                                 <Menu.Portal>
                                     <Menu.Positioner>
                                         <Menu.Popup>

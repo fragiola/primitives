@@ -1,4 +1,4 @@
-import { afterNextRender, computed, Directive, inject } from "@angular/core";
+import { type AfterViewInit, computed, Directive, inject } from "@angular/core";
 import {
     cascadeKeyAction,
     hasCascadeChildren,
@@ -11,6 +11,7 @@ import {
     injectFlush,
     injectProvidedDirection,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     CascadeSelectRoot,
@@ -59,7 +60,8 @@ const TYPEAHEAD_SPACE = 500;
         "(blur)": "root.field.blurred()",
     },
 })
-export class CascadeSelectTrigger {
+export class CascadeSelectTrigger implements AfterViewInit {
+    private readonly readId: () => void;
     protected readonly root = inject(CascadeSelectRoot);
     readonly state = computed<CascadeSelectTriggerState>(() => ({
         open: this.root.overlay.open(),
@@ -100,12 +102,16 @@ export class CascadeSelectTrigger {
             "aria-invalid": field.ariaInvalid,
         });
         // the consumer's own id wins (the label's `for` points at it)
-        afterNextRender(() => {
-            if (host.id === "") {
-                host.id = this.root.overlay.triggerId;
-            }
-            this.root.triggerElementId.set(host.id);
-        });
+        this.readId = writeRenderedId(
+            host,
+            this.root.overlay.triggerId,
+            this.root.triggerElementId,
+        );
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     protected onClick(event: MouseEvent): void {

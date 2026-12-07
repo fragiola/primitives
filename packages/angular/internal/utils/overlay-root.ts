@@ -81,6 +81,8 @@ export function createOverlayRoot(
     // the triggers: one set through `singleTrigger` (Select, Combobox, the pickers, a submenu), or
     // any number registered by their id (Dialog, Popover, Menu, Tooltip)
     const singleTrigger = signal<HTMLElement | null>(null);
+    // its rendered id (the consumer's, else `triggerId`), written by its directive
+    const singleTriggerId = signal<string | undefined>(undefined);
     const registry = signal<ReadonlyMap<string, TriggerEntry>>(new Map());
     let triggerSeed: { value: string | null } | null = null;
     const ownTriggerId = signal<{ value: string | null } | null>(null);
@@ -116,9 +118,10 @@ export function createOverlayRoot(
     const trigger = computed(
         () => active()?.element ?? singleTrigger() ?? null,
     );
-    // a single trigger's id once it has one (its directive writes it while rendering)
+    // a single trigger's rendered id once it has one (`writeRenderedId`), else its element's
     const activeTriggerId = computed(
-        () => active()?.id ?? (singleTrigger()?.id || null),
+        () =>
+            active()?.id ?? (singleTriggerId() || singleTrigger()?.id || null),
     );
     const triggers = computed(() => {
         const all = [...registry().values()].map((entry) => entry.element);
@@ -232,6 +235,11 @@ export function createOverlayRoot(
         trigger,
         /** The trigger of an overlay with one trigger (`registerHost(overlay.singleTrigger)`). */
         singleTrigger,
+        /**
+         * The single trigger's rendered id: the consumer's, else `triggerId`
+         * (`writeRenderedId(host, overlay.triggerId, overlay.singleTriggerId)`).
+         */
+        singleTriggerId,
         /** Every trigger of the overlay (its layer's `ignore` and `owner`). */
         triggers,
         activeTriggerId,

@@ -1,4 +1,4 @@
-import { afterNextRender, computed, Directive, inject } from "@angular/core";
+import { type AfterViewInit, computed, Directive, inject } from "@angular/core";
 import { chipArrows, stepThroughNone } from "@fragiola/primitives/collection";
 import { getDirection } from "@fragiola/primitives/direction";
 import { writeFieldAria } from "@fragiola/primitives-angular/field";
@@ -7,6 +7,7 @@ import {
     injectFlush,
     injectProvidedDirection,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     ComboboxRoot,
@@ -50,7 +51,8 @@ import {
         "(blur)": "root.field.blurred()",
     },
 })
-export class ComboboxInput {
+export class ComboboxInput implements AfterViewInit {
+    private readonly readId: () => void;
     /** A DirectionProvider's direction, else `null` (the computed one is read). */
     private readonly direction = injectProvidedDirection();
     protected readonly root = inject(ComboboxRoot);
@@ -84,12 +86,16 @@ export class ComboboxInput {
             "aria-invalid": field.ariaInvalid,
         });
         // the consumer's own id wins (the label's `for` points at it)
-        afterNextRender(() => {
-            if (host.id === "") {
-                host.id = this.root.overlay.triggerId;
-            }
-            this.root.inputElementId.set(host.id);
-        });
+        this.readId = writeRenderedId(
+            host,
+            this.root.overlay.triggerId,
+            this.root.inputElementId,
+        );
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     protected onInput(): void {

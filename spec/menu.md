@@ -265,7 +265,8 @@ Checks:
 
 ### `/menu/submenu`
 
-Content: Trigger **"File"**; items **"New file"**, a SubmenuTrigger **"Share"** whose submenu has
+Content: Trigger **"File"**; items **"New file"**, a SubmenuTrigger **"Share"** (with the
+consumer's id `share-trigger`; Angular's fixture binds it: `[attr.id]`) whose submenu has
 **"Email"**, **"Link"**, **"Slack"**, then **"Print"**. Output as in basic.
 
 Checks:
@@ -273,7 +274,8 @@ Checks:
 1. Open with ArrowDown, ArrowDown to "Share": it has `aria-haspopup="menu"`,
    `aria-expanded="false"`.
 2. ArrowRight opens a `menu` labelled "Share" with "Email" focused; "Share" has
-   `aria-expanded="true"`.
+   `aria-expanded="true"`. "Share" keeps the consumer's id, which the submenu's `aria-labelledby`
+   points at.
 3. ArrowLeft closes the submenu and focuses "Share"; the root menu stays open.
 4. ArrowRight again, then Escape: only the submenu closes; Escape again closes the root and
    focuses "File".

@@ -17,7 +17,7 @@ import {
         <form class="flex flex-col items-start gap-2" (submit)="submit($event)">
             <div colorPickerRoot defaultValue="#336699" [name]="'accent'" (valueChange)="value.set(hex($event))" [class]="styles.picker.root">
                 <ng-container colorPickerPopoverRoot (openChangeDetails)="openChange($event)">
-                    <button colorPickerPopoverTrigger aria-label="Accent color" [class]="styles.popover.trigger"><div colorSwatch [class]="styles.swatch.root"></div></button>
+                    <button colorPickerPopoverTrigger id="accent-trigger" aria-label="Accent color" [class]="styles.popover.trigger"><div colorSwatch [class]="styles.swatch.root"></div></button>
                     <ng-container *colorPickerPopoverPortal>
                         <div colorPickerPopoverPositioner [sideOffset]="8" [class]="styles.popover.positioner">
                             <div colorPickerPopoverPopup aria-label="Accent color picker" [class]="styles.popover.popup">

@@ -1,4 +1,5 @@
 import {
+    type AfterViewInit,
     afterNextRender,
     afterRenderEffect,
     computed,
@@ -13,6 +14,7 @@ import {
     dataValues,
     injectFlush,
     registerHost,
+    writeRenderedId,
 } from "@fragiola/primitives-angular/internal";
 import {
     type AutocompletePending,
@@ -58,7 +60,8 @@ import {
         "(blur)": "root.field.blurred()",
     },
 })
-export class AutocompleteInput {
+export class AutocompleteInput implements AfterViewInit {
+    private readonly readId: () => void;
     protected readonly root = inject(AutocompleteRoot);
     readonly state = computed(() => ({
         open: this.root.overlay.open(),
@@ -91,11 +94,12 @@ export class AutocompleteInput {
         });
         let stop: (() => void) | null = null;
         // the consumer's own id wins (the label's `for` points at it)
+        this.readId = writeRenderedId(
+            host,
+            this.root.overlay.triggerId,
+            this.root.inputElementId,
+        );
         afterNextRender(() => {
-            if (host.id === "") {
-                host.id = this.root.overlay.triggerId;
-            }
-            this.root.inputElementId.set(host.id);
             stop = bridgeForm(host, { reset: () => this.root.reset() });
         });
         inject(DestroyRef).onDestroy(() => stop?.());
@@ -110,6 +114,11 @@ export class AutocompleteInput {
                 host.setSelectionRange(shown.selectFrom ?? end, end);
             }
         });
+    }
+
+    /** Reads a bound id, applied by now (the relations name the rendered id). */
+    ngAfterViewInit(): void {
+        this.readId();
     }
 
     protected onInput(event: Event): void {

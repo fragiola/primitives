@@ -138,6 +138,18 @@ test("field / basic: a disabled field", async ({ page }) => {
     const control = part(field, "field", "control");
     await expect(control).toBeDisabled();
     await expect(control).toHaveAttribute("name", "nickname");
+    // the consumer's own aria-labelledby wins over the field's label (bound in Angular's fixture)
+    await expect(part(field, "field", "label")).toHaveAttribute(
+        "id",
+        "nickname-label",
+    );
+    await expect(control).toHaveAttribute(
+        "aria-labelledby",
+        "nickname-label nickname-description",
+    );
+    await expect(control).toHaveAccessibleName(
+        "Nickname Shown on your profile.",
+    );
     await expectStates(
         [
             field,
@@ -295,20 +307,20 @@ test("field / more-controls: the group and the pickers take the field's ids, nam
         ).not.toHaveAttribute("aria-labelledby");
     }
 
-    for (const [field, component] of [
-        [arrival, "date-picker"],
-        [stay, "date-range-picker"],
+    for (const [field, component, id] of [
+        [arrival, "date-picker", "arrival-trigger"],
+        [stay, "date-range-picker", "stay-trigger"],
     ] as const) {
         const trigger = part(field, component, "trigger");
         const label = part(field, "field", "label");
-        await expect(label).toHaveAttribute(
-            "for",
-            (await trigger.getAttribute("id")) as string,
-        );
+        // the trigger keeps the consumer's id (static, or bound in Angular's fixture), and the
+        // label points at it
+        await expect(trigger).toHaveAttribute("id", id);
+        await expect(label).toHaveAttribute("for", id);
         // the label, then the trigger's own content (WCAG 2.5.3: its text stays in its name)
         await expect(trigger).toHaveAttribute(
             "aria-labelledby",
-            `${await label.getAttribute("id")} ${await trigger.getAttribute("id")}`,
+            `${await label.getAttribute("id")} ${id}`,
         );
         const input = part(field, component, "input");
         await expect(input).toHaveAttribute(
