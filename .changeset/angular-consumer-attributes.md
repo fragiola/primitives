@@ -1,0 +1,5 @@
+---
+"@fragiola/primitives-angular": patch
+---
+
+Angular: the consumer's own `role`, `type`, `aria-label`, `aria-labelledby` and `aria-describedby` win over a part's, static or bound (`[attr.role]`, `[attr.type]`, ...), including a later change, as in React and Vue; a binding that goes back to `null` gives the attribute back to the part. A part's host binding used to override them: Button, Toggle, Toolbar's Button, the Pagination items, PasswordInput's and OTPField's inputs, Separator, the Dialog, AlertDialog and Popover popups, Toast, Menu's popup and group, Select's list and group, the Combobox, Autocomplete, Command and Listbox groups, Combobox's chips, CascadeSelect's levels, TagGroup's list, Fieldset, DateField's segments, DateRangeField's inputs, FileUpload, Meter, Progress, ColorField's input, ColorSwatch, Tooltip's Trigger (whose description now joins the consumer's bound one), Carousel's parts, the Calendar and MonthCalendar grids and cells, Slider's and ColorSlider's root and ColorPicker's EyeDropper Trigger.
