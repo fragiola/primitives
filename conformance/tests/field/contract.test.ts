@@ -138,6 +138,18 @@ test("field / basic: a disabled field", async ({ page }) => {
     const control = part(field, "field", "control");
     await expect(control).toBeDisabled();
     await expect(control).toHaveAttribute("name", "nickname");
+    // the consumer's own aria-labelledby wins over the field's label (bound in Angular's fixture)
+    await expect(part(field, "field", "label")).toHaveAttribute(
+        "id",
+        "nickname-label",
+    );
+    await expect(control).toHaveAttribute(
+        "aria-labelledby",
+        "nickname-label nickname-description",
+    );
+    await expect(control).toHaveAccessibleName(
+        "Nickname Shown on your profile.",
+    );
     await expectStates(
         [
             field,

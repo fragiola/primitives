@@ -26,9 +26,9 @@ export function FieldBasic() {
                     </Field.Error>
                 </Field.Root>
                 <Field.Root name="nickname" disabled>
-                    <Field.Label>Nickname</Field.Label>
-                    <Field.Control />
-                    <Field.Description>
+                    <Field.Label id="nickname-label">Nickname</Field.Label>
+                    <Field.Control aria-labelledby="nickname-label nickname-description" />
+                    <Field.Description id="nickname-description">
                         Shown on your profile.
                     </Field.Description>
                 </Field.Root>

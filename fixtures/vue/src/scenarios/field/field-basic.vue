@@ -21,9 +21,9 @@ const onSubmit = (event: Event) => {
             <Field.Error match="typeMismatch">Enter a valid email.</Field.Error>
         </Field.Root>
         <Field.Root name="nickname" disabled>
-            <Field.Label>Nickname</Field.Label>
-            <Field.Control />
-            <Field.Description>Shown on your profile.</Field.Description>
+            <Field.Label id="nickname-label">Nickname</Field.Label>
+            <Field.Control aria-labelledby="nickname-label nickname-description" />
+            <Field.Description id="nickname-description">Shown on your profile.</Field.Description>
         </Field.Root>
         <button type="submit">Submit</button>
     </form>

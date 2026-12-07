@@ -234,8 +234,14 @@ export function fieldControl(
 /**
  * Writes a field's ARIA (`aria-labelledby`, `aria-describedby`, `aria-invalid`) on a control's
  * element, in its directive's injection context. Only inside a field: outside one, the element's
- * attributes stay the consumer's, static or bound, as without the layer. Inside, a consumer's own
- * static attribute wins over the field's value.
+ * attributes stay the consumer's, static or bound, as without the layer. Inside, the consumer's
+ * own attribute wins over the field's value, as in React and Vue (their props merge: the
+ * consumer's win), whether static or bound (`[attr.aria-labelledby]`), read live: a binding is
+ * applied after the directive's first effect run and a later change is no input of the control's,
+ * so the attributes are followed by a `MutationObserver` in the browser (as Slider's Thumb,
+ * docs/decisions.md "A bound Thumb name"). The value this wrote, or a server render wrote before a
+ * hydration (the field's own value), is never the consumer's; a consumer's binding that goes back
+ * to `null` gives the attribute back to the field.
  */
 export function writeFieldAria(
     binding: FieldControlBinding,
@@ -248,14 +254,53 @@ export function writeFieldAria(
     if (!binding.inField) {
         return;
     }
+    // a static attribute is the consumer's for good: the field never writes that one
+    const written = new Map<string, string | null>(
+        Object.keys(attributes)
+            .filter((name) => own[name] === null)
+            .map((name) => [name, null]),
+    );
+    const changes = signal(0);
+    const Observer = host.ownerDocument.defaultView?.MutationObserver;
+    if (Observer !== undefined) {
+        const observer = new Observer(() =>
+            changes.update((count) => count + 1),
+        );
+        observer.observe(host, {
+            attributes: true,
+            attributeFilter: [...written.keys()],
+        });
+        inject(DestroyRef).onDestroy(() => observer.disconnect());
+    }
     effect(() => {
-        for (const [name, value] of Object.entries(attributes)) {
-            const next = own[name] ?? value?.() ?? null;
-            if (next === null) {
-                host.removeAttribute(name);
-            } else {
-                host.setAttribute(name, next);
+        changes();
+        const values = [...written.keys()].map(
+            (name) => [name, attributes[name]?.() ?? null] as const,
+        );
+        untracked(() => {
+            for (const [name, value] of values) {
+                const current = host.getAttribute(name);
+                const consumer =
+                    current !== null &&
+                    current !== written.get(name) &&
+                    current !== value;
+                if (consumer) {
+                    written.set(name, null);
+                } else if (value === null) {
+                    // what this wrote goes with the field's value
+                    if (current !== null) {
+                        host.removeAttribute(name);
+                    }
+                    written.set(name, null);
+                } else {
+                    // the same value is not written again: each write is a mutation the observer
+                    // reports
+                    if (current !== value) {
+                        host.setAttribute(name, value);
+                    }
+                    written.set(name, value);
+                }
             }
-        }
+        });
     });
 }
